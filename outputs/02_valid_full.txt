@@ -745,7 +745,7 @@ Scope: if block (line 43)  (level 3, parent: while block (line 42))
 Scope: block (line 51)  (level 2, parent: function main)
   Name          Kind       Type   Line  Details
   -------------------------------------------------------
-  sum           variable   int    52    
+  sum           variable   int    52    TAC name: _sum_2
 
 ============================================================
 4. ERROR REPORT
@@ -763,44 +763,44 @@ Semantic Errors (0)
     total = 0
 
 func add(a, b):
-    t1 = a + b
-    return t1
+    _t1 = a + b
+    return _t1
 end func add
 
 func average(sum, n):
-    t2 = sum * 1.0
-    t3 = t2 / n
-    avg = t3
+    _t2 = sum * 1.0
+    _t3 = _t2 / n
+    avg = _t3
     return avg
 end func average
 
 func factorial(n):
     result = 1
-    t4 = n > 1
-    ifFalse t4 goto L1
-    t5 = n - 1
-    param t5
-    t6 = call factorial, 1
-    t7 = n * t6
-    result = t7
+    _t4 = n > 1
+    ifFalse _t4 goto L1
+    _t5 = n - 1
+    param _t5
+    _t6 = call factorial, 1
+    _t7 = n * _t6
+    result = _t7
 L1:
     return result
 end func factorial
 
 func getGrade(marks):
     grade = 'F'
-    t8 = marks >= 85
-    ifFalse t8 goto L2
+    _t8 = marks >= 85
+    ifFalse _t8 goto L2
     grade = 'A'
     goto L3
 L2:
-    t9 = marks >= 70
-    ifFalse t9 goto L4
+    _t9 = marks >= 70
+    ifFalse _t9 goto L4
     grade = 'B'
     goto L5
 L4:
-    t10 = marks >= 50
-    ifFalse t10 goto L6
+    _t10 = marks >= 50
+    ifFalse _t10 goto L6
     grade = 'C'
     goto L7
 L6:
@@ -812,42 +812,42 @@ L3:
 end func getGrade
 
 func isEven(x):
-    t11 = x % 2
-    t12 = t11 == 0
-    return t12
+    _t11 = x % 2
+    _t12 = _t11 == 0
+    return _t12
 end func isEven
 
 func main():
     i = 1
     sum = 0
 L8:
-    t13 = i <= 10
-    ifFalse t13 goto L9
+    _t13 = i <= 10
+    ifFalse _t13 goto L9
     param i
-    t14 = call isEven, 1
-    ifFalse t14 goto L10
+    _t14 = call isEven, 1
+    ifFalse _t14 goto L10
     param sum
     param i
-    t15 = call add, 2
-    sum = t15
+    _t15 = call add, 2
+    sum = _t15
 L10:
-    t16 = i + 1
-    i = t16
+    _t16 = i + 1
+    i = _t16
     goto L8
 L9:
     param sum
     param 5
-    t17 = call average, 2
-    avg = t17
+    _t17 = call average, 2
+    avg = _t17
     param sum
-    t18 = call getGrade, 1
-    g = t18
+    _t18 = call getGrade, 1
+    g = _t18
     param 5
-    t19 = call factorial, 1
-    total = t19
-    sum = 99
-    t20 = total + sum
-    total = t20
+    _t19 = call factorial, 1
+    total = _t19
+    _sum_2 = 99
+    _t20 = total + _sum_2
+    total = _t20
     param 1
     param 2
     call add, 2

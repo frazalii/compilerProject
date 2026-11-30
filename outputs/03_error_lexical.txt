@@ -10,9 +10,10 @@ SOURCE CODE: tests/03_error_lexical.sl
   6 |     int 2count = 5;
   7 |     char c = 'ab';
   8 |     int total$ = 7;
-  9 |     return 0;
- 10 | }
- 11 | 
+  9 |     int _count = 1;
+ 10 |     return 0;
+ 11 | }
+ 12 | 
 
 ============================================================
 1. TOKENS
@@ -52,12 +53,17 @@ Line  Type            Lexeme
 8     OPERATOR        =
 8     INT_LITERAL     7
 8     DELIMITER       ;
-9     KEYWORD         return
-9     INT_LITERAL     0
+9     KEYWORD         int
+9     IDENTIFIER      count
+9     OPERATOR        =
+9     INT_LITERAL     1
 9     DELIMITER       ;
-10    DELIMITER       }
+10    KEYWORD         return
+10    INT_LITERAL     0
+10    DELIMITER       ;
+11    DELIMITER       }
 ----------------------------------------
-Total tokens: 37
+Total tokens: 42
 
 ============================================================
 2. PARSE TREE
@@ -84,6 +90,12 @@ Program
 |   |   |   |-- OPERATOR: =
 |   |   |   |-- INT_LITERAL: 7
 |   |   |   |-- DELIMITER: ;
+|   |   |-- VarDecl
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: count
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- INT_LITERAL: 1
+|   |   |   |-- DELIMITER: ;
 |   |   |-- ReturnStmt
 |   |   |   |-- KEYWORD: return
 |   |   |   |-- INT_LITERAL: 0
@@ -98,12 +110,13 @@ Not built because of syntax errors
 ============================================================
 4. ERROR REPORT
 ============================================================
-Lexical Errors (5)
+Lexical Errors (6)
   Line 4: Invalid token '@'
   Line 5: Invalid token '3.14.5' (malformed number or identifier)
   Line 6: Invalid token '2count' (malformed number or identifier)
   Line 7: Invalid character literal 'ab'
   Line 8: Invalid token '$'
+  Line 9: Invalid token '_'
 Syntax Errors (4)
   Line 4: Expected ';' but found '2'
   Line 5: Expected an expression but found ';'
@@ -114,9 +127,9 @@ Semantic Errors: not checked (fix syntax errors first)
 ============================================================
 5. THREE ADDRESS CODE
 ============================================================
-Not generated because the program has 9 error(s)
+Not generated because the program has 10 error(s)
 
 ============================================================
 RESULT
 ============================================================
-Compilation failed: 9 error(s) found
+Compilation failed: 10 error(s) found

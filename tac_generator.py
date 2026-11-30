@@ -1,151 +1,150 @@
-# SmartLang Intermediate Code Generator
-# Walks the parse tree of a valid program and produces Three Address Code (TAC).
+code = []
+temp_count = 0
+label_count = 0
 
-class TACGenerator:
-    def __init__(self):
-        self.code = []
-        self.temp_count = 0
-        self.label_count = 0
 
-    def new_temp(self):
-        self.temp_count += 1
-        return "t" + str(self.temp_count)
-
-    def new_label(self):
-        self.label_count += 1
-        return "L" + str(self.label_count)
-
-    def emit(self, instruction):
-        self.code.append("    " + instruction)
-
-    def emit_label(self, label):
-        self.code.append(label + ":")
-
-    def generate(self, program):
-        for declaration in program.children:
-            if declaration.name == "FunctionDecl":
-                self.gen_function(declaration)
-            else:
-                self.gen_statement(declaration)
-        return self.code
-
-    # functions and blocks
-
-    def gen_function(self, node):
-        name = node.children[1].value
-        param_names = []
-        for child in node.children[3].children:
-            if child.name == "Param":
-                param_names.append(child.children[1].value)
-
-        self.code.append("")
-        self.code.append("func " + name + "(" + ", ".join(param_names) + "):")
-        self.gen_block(node.children[5])
-        self.code.append("end func " + name)
-
-    def gen_block(self, block):
-        # skip the "{" and "}" children
-        for statement in block.children[1:len(block.children) - 1]:
-            self.gen_statement(statement)
-
-    # statements
-
-    def gen_statement(self, node):
-        if node.name == "VarDecl":
-            # only declarations with a value produce code
-            if len(node.children) == 5:
-                value = self.gen_expr(node.children[3])
-                self.emit(node.children[1].value + " = " + value)
-        elif node.name == "ConstDecl":
-            value = self.gen_expr(node.children[4])
-            self.emit(node.children[2].value + " = " + value)
-        elif node.name == "Assignment":
-            value = self.gen_expr(node.children[2])
-            self.emit(node.children[0].value + " = " + value)
-        elif node.name == "IfStmt":
-            self.gen_if(node)
-        elif node.name == "WhileStmt":
-            self.gen_while(node)
-        elif node.name == "ReturnStmt":
-            value = self.gen_expr(node.children[1])
-            self.emit("return " + value)
-        elif node.name == "CallStmt":
-            self.gen_call(node.children[0], False)
-        elif node.name == "Block":
-            self.gen_block(node)
-
-    def gen_if(self, node):
-        condition = self.gen_expr(node.children[2])
-        false_label = self.new_label()
-        # jump over the if block when condition is false
-        self.emit("ifFalse " + condition + " goto " + false_label)
-        self.gen_block(node.children[4])
-
-        if len(node.children) > 5:
-            end_label = self.new_label()
-            self.emit("goto " + end_label)
-            self.emit_label(false_label)
-            else_part = node.children[6]
-            if else_part.name == "IfStmt":
-                self.gen_if(else_part)
-            else:
-                self.gen_block(else_part)
-            self.emit_label(end_label)
+def generate(tree):
+    global code, temp_count, label_count
+    code = []
+    temp_count = 0
+    label_count = 0
+    for d in tree["children"]:
+        if d["name"] == "FunctionDecl":
+            gen_function(d)
         else:
-            self.emit_label(false_label)
+            gen_statement(d)
+    return code
 
-    def gen_while(self, node):
-        start_label = self.new_label()
-        end_label = self.new_label()
-        self.emit_label(start_label)
-        condition = self.gen_expr(node.children[2])
-        # leave the loop when condition is false
-        self.emit("ifFalse " + condition + " goto " + end_label)
-        self.gen_block(node.children[4])
-        self.emit("goto " + start_label)
-        self.emit_label(end_label)
 
-    # expressions
-    # gen_expr returns the name that holds the result (variable, literal or temp)
+def new_temp():
+    global temp_count
+    temp_count += 1
+    return "_t" + str(temp_count)
 
-    def gen_expr(self, node):
-        if node.name in ["INT_LITERAL", "FLOAT_LITERAL", "CHAR_LITERAL", "BOOL_LITERAL", "IDENTIFIER"]:
-            return node.value
 
-        if node.name == "ParenExpr":
-            return self.gen_expr(node.children[1])
+def new_label():
+    global label_count
+    label_count += 1
+    return "L" + str(label_count)
 
-        if node.name == "FunctionCall":
-            return self.gen_call(node, True)
 
-        if node.name == "UnaryExpr":
-            operand = self.gen_expr(node.children[1])
-            temp = self.new_temp()
-            self.emit(temp + " = " + node.children[0].value + operand)
-            return temp
+def emit(s):
+    code.append("    " + s)
 
-        # binary expression: left, operator, right
-        left = self.gen_expr(node.children[0])
-        right = self.gen_expr(node.children[2])
-        temp = self.new_temp()
-        self.emit(temp + " = " + left + " " + node.children[1].value + " " + right)
-        return temp
 
-    def gen_call(self, node, need_result):
-        name = node.children[0].value
+def name_of(n):
+    # semantic analyzer saved the TAC name here (it is different if the variable shadows another one)
+    if "tac" in n:
+        return n["tac"]
+    return n["value"]
 
-        # evaluate all arguments first, then pass them
-        values = []
-        for child in node.children[2].children:
-            if child.name != "DELIMITER":
-                values.append(self.gen_expr(child))
-        for value in values:
-            self.emit("param " + value)
 
-        count = str(len(values))
-        if need_result:
-            temp = self.new_temp()
-            self.emit(temp + " = call " + name + ", " + count)
-            return temp
-        self.emit("call " + name + ", " + count)
-        return None
+def gen_function(fn):
+    kids = fn["children"]
+    params = []
+    for p in kids[3]["children"]:
+        if p["name"] == "Param":
+            params.append(name_of(p["children"][1]))
+
+    code.append("")
+    code.append("func " + kids[1]["value"] + "(" + ", ".join(params) + "):")
+    gen_block(kids[5])
+    code.append("end func " + kids[1]["value"])
+
+
+def gen_block(b):
+    for s in b["children"][1:-1]:
+        gen_statement(s)
+
+
+def gen_statement(s):
+    kids = s["children"]
+    if s["name"] == "VarDecl":
+        if len(kids) == 5:
+            emit(name_of(kids[1]) + " = " + gen_expr(kids[3]))
+    elif s["name"] == "ConstDecl":
+        emit(name_of(kids[2]) + " = " + gen_expr(kids[4]))
+    elif s["name"] == "Assignment":
+        emit(name_of(kids[0]) + " = " + gen_expr(kids[2]))
+    elif s["name"] == "IfStmt":
+        gen_if(s)
+    elif s["name"] == "WhileStmt":
+        gen_while(s)
+    elif s["name"] == "ReturnStmt":
+        emit("return " + gen_expr(kids[1]))
+    elif s["name"] == "CallStmt":
+        gen_call(kids[0], False)
+    elif s["name"] == "Block":
+        gen_block(s)
+
+
+def gen_if(s):
+    kids = s["children"]
+    cond = gen_expr(kids[2])
+    false_label = new_label()
+    emit("ifFalse " + cond + " goto " + false_label)
+    gen_block(kids[4])
+
+    if len(kids) > 5:
+        end_label = new_label()
+        emit("goto " + end_label)
+        code.append(false_label + ":")
+        if kids[6]["name"] == "IfStmt":
+            gen_if(kids[6])
+        else:
+            gen_block(kids[6])
+        code.append(end_label + ":")
+    else:
+        code.append(false_label + ":")
+
+
+def gen_while(s):
+    start = new_label()
+    end = new_label()
+    code.append(start + ":")
+    cond = gen_expr(s["children"][2])
+    emit("ifFalse " + cond + " goto " + end)
+    gen_block(s["children"][4])
+    emit("goto " + start)
+    code.append(end + ":")
+
+
+def gen_expr(n):
+    nm = n["name"]
+    if nm == "IDENTIFIER":
+        return name_of(n)
+    if nm == "INT_LITERAL" or nm == "FLOAT_LITERAL" or nm == "CHAR_LITERAL" or nm == "BOOL_LITERAL":
+        return n["value"]
+    if nm == "ParenExpr":
+        return gen_expr(n["children"][1])
+    if nm == "FunctionCall":
+        return gen_call(n, True)
+
+    if nm == "UnaryExpr":
+        val = gen_expr(n["children"][1])
+        t = new_temp()
+        emit(t + " = " + n["children"][0]["value"] + val)
+        return t
+
+    left = gen_expr(n["children"][0])
+    right = gen_expr(n["children"][2])
+    t = new_temp()
+    emit(t + " = " + left + " " + n["children"][1]["value"] + " " + right)
+    return t
+
+
+def gen_call(n, need_result):
+    vals = []
+    for c in n["children"][2]["children"]:
+        if c["name"] != "DELIMITER":
+            vals.append(gen_expr(c))
+    for v in vals:
+        emit("param " + v)
+
+    name = n["children"][0]["value"]
+    if need_result:
+        t = new_temp()
+        emit(t + " = call " + name + ", " + str(len(vals)))
+        return t
+    emit("call " + name + ", " + str(len(vals)))
+    return None

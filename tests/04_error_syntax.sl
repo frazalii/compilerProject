@@ -6,6 +6,7 @@ int main() {
         x = 5;
     }
     y = (x + 3;
+    int z = 5 (3;
     const int k;
     for (int i = 0; i < 5; i = i + 1) {
         y = y + i;

@@ -10,20 +10,21 @@ SOURCE CODE: tests/04_error_syntax.sl
   6 |         x = 5;
   7 |     }
   8 |     y = (x + 3;
-  9 |     const int k;
- 10 |     for (int i = 0; i < 5; i = i + 1) {
- 11 |         y = y + i;
- 12 |     }
- 13 |     else {
- 14 |         y = 0;
- 15 |     }
- 16 |     x = * 2;
- 17 |     while (x < 5) {
- 18 |         x = x + 1;
- 19 |     }
- 20 |     return x;
- 21 | }
- 22 | 
+  9 |     int z = 5 (3;
+ 10 |     const int k;
+ 11 |     for (int i = 0; i < 5; i = i + 1) {
+ 12 |         y = y + i;
+ 13 |     }
+ 14 |     else {
+ 15 |         y = 0;
+ 16 |     }
+ 17 |     x = * 2;
+ 18 |     while (x < 5) {
+ 19 |         x = x + 1;
+ 20 |     }
+ 21 |     return x;
+ 22 | }
+ 23 | 
 
 ============================================================
 1. TOKENS
@@ -62,67 +63,74 @@ Line  Type            Lexeme
 8     OPERATOR        +
 8     INT_LITERAL     3
 8     DELIMITER       ;
-9     KEYWORD         const
 9     KEYWORD         int
-9     IDENTIFIER      k
+9     IDENTIFIER      z
+9     OPERATOR        =
+9     INT_LITERAL     5
+9     DELIMITER       (
+9     INT_LITERAL     3
 9     DELIMITER       ;
-10    KEYWORD         for
-10    DELIMITER       (
+10    KEYWORD         const
 10    KEYWORD         int
-10    IDENTIFIER      i
-10    OPERATOR        =
-10    INT_LITERAL     0
+10    IDENTIFIER      k
 10    DELIMITER       ;
-10    IDENTIFIER      i
-10    OPERATOR        <
-10    INT_LITERAL     5
-10    DELIMITER       ;
-10    IDENTIFIER      i
-10    OPERATOR        =
-10    IDENTIFIER      i
-10    OPERATOR        +
-10    INT_LITERAL     1
-10    DELIMITER       )
-10    DELIMITER       {
-11    IDENTIFIER      y
-11    OPERATOR        =
-11    IDENTIFIER      y
-11    OPERATOR        +
+11    KEYWORD         for
+11    DELIMITER       (
+11    KEYWORD         int
 11    IDENTIFIER      i
+11    OPERATOR        =
+11    INT_LITERAL     0
 11    DELIMITER       ;
-12    DELIMITER       }
-13    KEYWORD         else
-13    DELIMITER       {
-14    IDENTIFIER      y
-14    OPERATOR        =
-14    INT_LITERAL     0
-14    DELIMITER       ;
-15    DELIMITER       }
-16    IDENTIFIER      x
-16    OPERATOR        =
-16    OPERATOR        *
-16    INT_LITERAL     2
-16    DELIMITER       ;
-17    KEYWORD         while
-17    DELIMITER       (
+11    IDENTIFIER      i
+11    OPERATOR        <
+11    INT_LITERAL     5
+11    DELIMITER       ;
+11    IDENTIFIER      i
+11    OPERATOR        =
+11    IDENTIFIER      i
+11    OPERATOR        +
+11    INT_LITERAL     1
+11    DELIMITER       )
+11    DELIMITER       {
+12    IDENTIFIER      y
+12    OPERATOR        =
+12    IDENTIFIER      y
+12    OPERATOR        +
+12    IDENTIFIER      i
+12    DELIMITER       ;
+13    DELIMITER       }
+14    KEYWORD         else
+14    DELIMITER       {
+15    IDENTIFIER      y
+15    OPERATOR        =
+15    INT_LITERAL     0
+15    DELIMITER       ;
+16    DELIMITER       }
 17    IDENTIFIER      x
-17    OPERATOR        <
-17    INT_LITERAL     5
-17    DELIMITER       )
-17    DELIMITER       {
+17    OPERATOR        =
+17    OPERATOR        *
+17    INT_LITERAL     2
+17    DELIMITER       ;
+18    KEYWORD         while
+18    DELIMITER       (
 18    IDENTIFIER      x
-18    OPERATOR        =
-18    IDENTIFIER      x
-18    OPERATOR        +
-18    INT_LITERAL     1
-18    DELIMITER       ;
-19    DELIMITER       }
-20    KEYWORD         return
-20    IDENTIFIER      x
-20    DELIMITER       ;
-21    DELIMITER       }
+18    OPERATOR        <
+18    INT_LITERAL     5
+18    DELIMITER       )
+18    DELIMITER       {
+19    IDENTIFIER      x
+19    OPERATOR        =
+19    IDENTIFIER      x
+19    OPERATOR        +
+19    INT_LITERAL     1
+19    DELIMITER       ;
+20    DELIMITER       }
+21    KEYWORD         return
+21    IDENTIFIER      x
+21    DELIMITER       ;
+22    DELIMITER       }
 ----------------------------------------
-Total tokens: 91
+Total tokens: 98
 
 ============================================================
 2. PARSE TREE
@@ -178,22 +186,23 @@ Not built because of syntax errors
 ============================================================
 Lexical Errors (0)
   None
-Syntax Errors (7)
+Syntax Errors (8)
   Line 3: Expected ';' but found 'int'
   Line 5: Expected ')' but found '{'
   Line 8: Expected ')' but found ';'
-  Line 9: Expected '=' but found ';'
-  Line 10: 'for' loop is not supported in SmartLang, use 'while' instead
-  Line 13: 'else' without a matching 'if'
-  Line 16: Expected an expression but found '*'
+  Line 9: Expected ';' but found '('
+  Line 10: Expected '=' but found ';'
+  Line 11: 'for' loop is not supported in SmartLang, use 'while' instead
+  Line 14: 'else' without a matching 'if'
+  Line 17: Expected an expression but found '*'
 Semantic Errors: not checked (fix syntax errors first)
 
 ============================================================
 5. THREE ADDRESS CODE
 ============================================================
-Not generated because the program has 7 error(s)
+Not generated because the program has 8 error(s)
 
 ============================================================
 RESULT
 ============================================================
-Compilation failed: 7 error(s) found
+Compilation failed: 8 error(s) found

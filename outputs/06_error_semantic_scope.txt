@@ -219,7 +219,7 @@ Scope: if block (line 11)  (level 2, parent: function main)
   Name          Kind       Type   Line  Details
   -------------------------------------------------------
   temp          variable   int    12    
-  x             variable   int    13    
+  x             variable   int    13    TAC name: _x_2
 
 ============================================================
 4. ERROR REPORT

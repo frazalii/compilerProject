@@ -1,91 +1,80 @@
-# SmartLang Compiler Front-End
-# Usage: python main.py <source_file.sl>
-
+import os
 import sys
 from lexer import tokenize, print_tokens
-from syntax_parser import Parser, print_tree
-from semantic import SemanticAnalyzer
-from tac_generator import TACGenerator
+from syntax_parser import parse, print_tree
+from semantic import analyze
+from symbol_table import print_tables
+from tac_generator import generate
 
 
-def print_heading(title):
+def heading(title):
     print()
     print("=" * 60)
     print(title)
     print("=" * 60)
 
 
-def print_errors(title, errors):
-    print(title + " (" + str(len(errors)) + ")")
-    if len(errors) == 0:
+def show_errors(title, errs):
+    print(title + " (" + str(len(errs)) + ")")
+    if len(errs) == 0:
         print("  None")
-    for error in errors:
-        print("  " + error)
+    for e in errs:
+        print("  " + e)
 
 
 def compile_file(filename):
-    try:
-        file = open(filename, "r", encoding="utf-8")
-        source = file.read()
-        file.close()
-    except OSError:
+    if not os.path.isfile(filename):
         print("Error: could not open file '" + filename + "'")
         return
 
-    print_heading("SOURCE CODE: " + filename)
-    lines = source.split("\n")
+    f = open(filename, "r", encoding="utf-8-sig")  # utf-8-sig removes the BOM that some windows editors add
+    src = f.read()
+    f.close()
+
+    heading("SOURCE CODE: " + filename)
+    lines = src.split("\n")
     for i in range(len(lines)):
         print(str(i + 1).rjust(3) + " | " + lines[i])
 
-    # phase 1: lexical analysis
-    tokens, lexical_errors = tokenize(source)
-    print_heading("1. TOKENS")
+    tokens, lex_errors = tokenize(src)
+    heading("1. TOKENS")
     print_tokens(tokens)
 
-    # phase 2: syntax analysis
-    parser = Parser(tokens)
-    tree = parser.parse_program()
-    syntax_errors = parser.errors
-    print_heading("2. PARSE TREE")
-    if len(syntax_errors) > 0:
+    tree, syn_errors = parse(tokens)
+    heading("2. PARSE TREE")
+    if len(syn_errors) > 0:
         print("(partial tree, syntax errors were found)")
     print_tree(tree)
 
-    # phase 3: semantic analysis, only when the syntax is correct
-    semantic_errors = []
-    print_heading("3. SYMBOL TABLES")
-    if len(syntax_errors) == 0:
-        analyzer = SemanticAnalyzer()
-        analyzer.analyze(tree)
-        semantic_errors = analyzer.errors
-        analyzer.symbol_table.print_tables()
+    sem_errors = []
+    heading("3. SYMBOL TABLES")
+    if len(syn_errors) == 0:
+        sem_errors = analyze(tree)
+        print_tables()
     else:
         print("Not built because of syntax errors")
 
-    print_heading("4. ERROR REPORT")
-    print_errors("Lexical Errors", lexical_errors)
-    print_errors("Syntax Errors", syntax_errors)
-    if len(syntax_errors) == 0:
-        print_errors("Semantic Errors", semantic_errors)
+    heading("4. ERROR REPORT")
+    show_errors("Lexical Errors", lex_errors)
+    show_errors("Syntax Errors", syn_errors)
+    if len(syn_errors) == 0:
+        show_errors("Semantic Errors", sem_errors)
     else:
         print("Semantic Errors: not checked (fix syntax errors first)")
 
-    # phase 4: intermediate code, only for valid programs
-    print_heading("5. THREE ADDRESS CODE")
-    total_errors = len(lexical_errors) + len(syntax_errors) + len(semantic_errors)
-    if total_errors == 0:
-        generator = TACGenerator()
-        code = generator.generate(tree)
-        for line in code:
+    total = len(lex_errors) + len(syn_errors) + len(sem_errors)
+    heading("5. THREE ADDRESS CODE")
+    if total == 0:
+        for line in generate(tree):
             print(line)
     else:
-        print("Not generated because the program has " + str(total_errors) + " error(s)")
+        print("Not generated because the program has " + str(total) + " error(s)")
 
-    print_heading("RESULT")
-    if total_errors == 0:
+    heading("RESULT")
+    if total == 0:
         print("Compilation successful: no errors found")
     else:
-        print("Compilation failed: " + str(total_errors) + " error(s) found")
+        print("Compilation failed: " + str(total) + " error(s) found")
 
 
 if __name__ == "__main__":

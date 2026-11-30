@@ -1,144 +1,103 @@
-# SmartLang Lexical Analyzer
-# Reads the source code character by character and breaks it into tokens.
-
-KEYWORDS = ["int", "float", "char", "bool", "const",
-            "if", "else", "for", "while", "return", "true", "false"]
-
-# two character operators are checked before one character operators
-TWO_CHAR_OPERATORS = ["==", "!=", "<=", ">=", "&&", "||"]
-ONE_CHAR_OPERATORS = ["+", "-", "*", "/", "%", "=", "<", ">", "!"]
-DELIMITERS = ["(", ")", "{", "}", ";", ","]
+keywords = ["int", "float", "char", "bool", "const", "if", "else", "for", "while", "return", "true", "false"]
+ops2 = ["==", "!=", "<=", ">=", "&&", "||"]
+ops1 = ["+", "-", "*", "/", "%", "=", "<", ">", "!"]
+delims = ["(", ")", "{", "}", ";", ","]
 
 
-def is_letter(ch):
-    return ("a" <= ch <= "z") or ("A" <= ch <= "Z") or ch == "_"
+def is_letter(c):
+    return (c >= "a" and c <= "z") or (c >= "A" and c <= "Z")
 
 
-def is_digit(ch):
-    return "0" <= ch <= "9"
+def is_digit(c):
+    return c >= "0" and c <= "9"
 
 
-def make_token(token_type, value, line_num):
-    return {"type": token_type, "value": value, "line": line_num}
-
-
-def read_number(source, i, line_num, tokens, errors):
-    start = i
-    # read digits, dots and letters together so bad lexemes like 12.5.3 or 2x are caught
-    while i < len(source) and (is_digit(source[i]) or is_letter(source[i]) or source[i] == "."):
-        i += 1
-    lexeme = source[start:i]
-
-    if lexeme.isdigit():
-        tokens.append(make_token("INT_LITERAL", lexeme, line_num))
-    elif is_float(lexeme):
-        tokens.append(make_token("FLOAT_LITERAL", lexeme, line_num))
-    else:
-        errors.append("Line " + str(line_num) + ": Invalid token '" + lexeme + "' (malformed number or identifier)")
-    return i
-
-
-def is_float(lexeme):
-    # a float must look like digits.digits (example: 3.14)
-    parts = lexeme.split(".")
-    if len(parts) != 2:
-        return False
-    if parts[0].isdigit() and parts[1].isdigit():
+def is_float(s):
+    parts = s.split(".")
+    if len(parts) == 2 and parts[0].isdigit() and parts[1].isdigit():
         return True
     return False
 
 
-def read_char(source, i, line_num, tokens, errors):
-    start = i
-    i += 1  # skip opening quote
-    while i < len(source) and source[i] != "'" and source[i] != "\n":
-        i += 1
-
-    if i < len(source) and source[i] == "'":
-        i += 1  # skip closing quote
-        lexeme = source[start:i]
-        # a valid char literal has exactly one character between the quotes
-        if len(lexeme) == 3:
-            tokens.append(make_token("CHAR_LITERAL", lexeme, line_num))
-        else:
-            errors.append("Line " + str(line_num) + ": Invalid character literal " + lexeme)
-    else:
-        errors.append("Line " + str(line_num) + ": Unterminated character literal " + source[start:i])
-    return i
-
-
-def tokenize(source):
+def tokenize(src):
     tokens = []
     errors = []
     i = 0
-    line_num = 1
+    line = 1
+    n = len(src)
 
-    while i < len(source):
-        ch = source[i]
+    while i < n:
+        c = src[i]
 
-        # count lines for error reporting
-        if ch == "\n":
-            line_num += 1
+        if c == "\n":
+            line += 1
             i += 1
-
-        # skip spaces and tabs
-        elif ch == " " or ch == "\t" or ch == "\r":
+        elif c == " " or c == "\t" or c == "\r":
             i += 1
-
-        # skip single line comment
-        elif ch == "/" and i + 1 < len(source) and source[i + 1] == "/":
-            while i < len(source) and source[i] != "\n":
+        elif c == "/" and i + 1 < n and src[i + 1] == "/":
+            while i < n and src[i] != "\n":
                 i += 1
 
-        # identifier or keyword
-        elif is_letter(ch):
+        elif is_letter(c):
             start = i
-            while i < len(source) and (is_letter(source[i]) or is_digit(source[i])):
+            while i < n and (is_letter(src[i]) or is_digit(src[i]) or src[i] == "_"):
                 i += 1
-            word = source[start:i]
-
-            # check if the word is a keyword
-            if word in KEYWORDS:
-                tokens.append(make_token("KEYWORD", word, line_num))
+            word = src[start:i]
+            if word in keywords:
+                tokens.append({"type": "KEYWORD", "value": word, "line": line})
             else:
-                tokens.append(make_token("IDENTIFIER", word, line_num))
+                tokens.append({"type": "IDENTIFIER", "value": word, "line": line})
 
-        # int or float literal
-        elif is_digit(ch):
-            i = read_number(source, i, line_num, tokens, errors)
+        elif is_digit(c):
+            start = i
+            # read letters and dots too so stuff like 2count or 3.14.5 becomes one bad token
+            while i < n and (is_digit(src[i]) or is_letter(src[i]) or src[i] == "_" or src[i] == "."):
+                i += 1
+            word = src[start:i]
+            if word.isdigit():
+                tokens.append({"type": "INT_LITERAL", "value": word, "line": line})
+            elif is_float(word):
+                tokens.append({"type": "FLOAT_LITERAL", "value": word, "line": line})
+            else:
+                errors.append("Line " + str(line) + ": Invalid token '" + word + "' (malformed number or identifier)")
 
-        # char literal like 'a'
-        elif ch == "'":
-            i = read_char(source, i, line_num, tokens, errors)
+        elif c == "'":
+            start = i
+            i += 1
+            while i < n and src[i] != "'" and src[i] != "\n":
+                i += 1
+            if i < n and src[i] == "'":
+                i += 1
+                word = src[start:i]
+                if len(word) == 3:
+                    tokens.append({"type": "CHAR_LITERAL", "value": word, "line": line})
+                else:
+                    errors.append("Line " + str(line) + ": Invalid character literal " + word)
+            else:
+                errors.append("Line " + str(line) + ": Unterminated character literal " + src[start:i])
 
-        elif source[i:i + 2] in TWO_CHAR_OPERATORS:
-            tokens.append(make_token("OPERATOR", source[i:i + 2], line_num))
+        elif src[i:i + 2] in ops2:
+            tokens.append({"type": "OPERATOR", "value": src[i:i + 2], "line": line})
             i += 2
-
-        elif ch in ONE_CHAR_OPERATORS:
-            tokens.append(make_token("OPERATOR", ch, line_num))
+        elif c in ops1:
+            tokens.append({"type": "OPERATOR", "value": c, "line": line})
             i += 1
-
-        elif ch in DELIMITERS:
-            tokens.append(make_token("DELIMITER", ch, line_num))
+        elif c in delims:
+            tokens.append({"type": "DELIMITER", "value": c, "line": line})
             i += 1
-
-        # anything else is an invalid token
         else:
-            errors.append("Line " + str(line_num) + ": Invalid token '" + ch + "'")
+            errors.append("Line " + str(line) + ": Invalid token '" + c + "'")
             i += 1
 
-    # end of file marker, the parser uses it to know when to stop
-    tokens.append(make_token("EOF", "EOF", line_num))
+    tokens.append({"type": "EOF", "value": "EOF", "line": line})
     return tokens, errors
 
 
 def print_tokens(tokens):
     print("Line".ljust(6) + "Type".ljust(16) + "Lexeme")
     print("-" * 40)
-    for token in tokens:
-        if token["type"] == "EOF":
-            continue
-        print(str(token["line"]).ljust(6) + token["type"].ljust(16) + token["value"])
+    for t in tokens:
+        if t["type"] != "EOF":
+            print(str(t["line"]).ljust(6) + t["type"].ljust(16) + t["value"])
     print("-" * 40)
     print("Total tokens: " + str(len(tokens) - 1))

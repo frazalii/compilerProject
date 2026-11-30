@@ -1,296 +1,293 @@
-# SmartLang Semantic Analyzer
-# Walks the parse tree, fills the symbol table and checks types, scopes and functions.
+import symbol_table as st
 
-from symbol_table import SymbolTable
+nums = ["int", "float"]
+errors = []
+cur_func = None
 
-NUMERIC_TYPES = ["int", "float"]
 
-
-class SemanticAnalyzer:
-    def __init__(self):
-        self.symbol_table = SymbolTable()
-        self.errors = []
-        self.current_function = None    # function whose body is being checked
-
-    def error(self, line, message):
-        self.errors.append("Line " + str(line) + ": " + message)
-
-    def analyze(self, program):
-        self.symbol_table.enter_scope("global")
-        for declaration in program.children:
-            if declaration.name == "FunctionDecl":
-                self.check_function(declaration)
-            else:
-                self.check_statement(declaration)
-        self.symbol_table.exit_scope()
-
-    # helper functions
-
-    def is_compatible(self, target_type, value_type):
-        # same type is fine, int can be widened to float
-        if target_type == value_type:
-            return True
-        if target_type == "float" and value_type == "int":
-            return True
-        return False
-
-    def get_block_statements(self, block):
-        # skip the "{" and "}" children
-        return block.children[1:len(block.children) - 1]
-
-    def declare(self, name, info, line):
-        if not self.symbol_table.insert(name, info):
-            self.error(line, "'" + name + "' is already declared in this scope")
-
-    def check_assignment_type(self, target_type, value_type, name, line):
-        if value_type == "error":
-            return      # error already reported inside the expression
-        if not self.is_compatible(target_type, value_type):
-            self.error(line, "Type mismatch: cannot assign " + value_type + " to "
-                       + target_type + " '" + name + "'")
-
-    def check_condition(self, condition_type, statement_name, line):
-        if condition_type != "bool" and condition_type != "error":
-            self.error(line, "Condition of '" + statement_name + "' must be bool but got " + condition_type)
-
-    # functions and blocks
-
-    def check_function(self, node):
-        return_type = node.children[0].value
-        name = node.children[1].value
-        param_list = node.children[3]
-        body = node.children[5]
-
-        # collect parameter nodes (skip the commas)
-        params = []
-        for child in param_list.children:
-            if child.name == "Param":
-                params.append(child)
-
-        param_types = []
-        for param in params:
-            param_types.append(param.children[0].value)
-
-        # add function before checking the body, so recursion works
-        info = {"kind": "function", "type": return_type, "line": node.line, "params": param_types}
-        if not self.symbol_table.insert(name, info):
-            self.error(node.line, "Function '" + name + "' is already declared")
-
-        # parameters and body share one new scope
-        self.symbol_table.enter_scope("function " + name)
-        self.current_function = {"name": name, "type": return_type}
-
-        for param in params:
-            param_type = param.children[0].value
-            param_name = param.children[1].value
-            param_info = {"kind": "parameter", "type": param_type, "line": param.line}
-            if not self.symbol_table.insert(param_name, param_info):
-                self.error(param.line, "Parameter '" + param_name + "' is declared more than once")
-
-        statements = self.get_block_statements(body)
-        for statement in statements:
-            self.check_statement(statement)
-
-        # function body must end with a return statement
-        if len(statements) == 0 or statements[-1].name != "ReturnStmt":
-            closing_line = body.children[-1].line
-            self.error(closing_line, "Function '" + name + "' must end with a return statement")
-
-        self.current_function = None
-        self.symbol_table.exit_scope()
-
-    def check_block(self, block, scope_name):
-        self.symbol_table.enter_scope(scope_name)
-        for statement in self.get_block_statements(block):
-            self.check_statement(statement)
-        self.symbol_table.exit_scope()
-
-    # statements
-
-    def check_statement(self, node):
-        if node.name == "VarDecl":
-            self.check_var_decl(node)
-        elif node.name == "ConstDecl":
-            self.check_const_decl(node)
-        elif node.name == "Assignment":
-            self.check_assignment(node)
-        elif node.name == "IfStmt":
-            self.check_if(node)
-        elif node.name == "WhileStmt":
-            self.check_while(node)
-        elif node.name == "ReturnStmt":
-            self.check_return(node)
-        elif node.name == "CallStmt":
-            self.check_call(node.children[0])
-        elif node.name == "Block":
-            self.check_block(node, "block (line " + str(node.line) + ")")
-
-    def check_var_decl(self, node):
-        var_type = node.children[0].value
-        name = node.children[1].value
-        # check the initial value if there is one
-        if len(node.children) == 5:
-            value_type = self.get_type(node.children[3])
-            self.check_assignment_type(var_type, value_type, name, node.line)
-        info = {"kind": "variable", "type": var_type, "line": node.line}
-        self.declare(name, info, node.line)
-
-    def check_const_decl(self, node):
-        const_type = node.children[1].value
-        name = node.children[2].value
-        value_type = self.get_type(node.children[4])
-        self.check_assignment_type(const_type, value_type, name, node.line)
-        info = {"kind": "constant", "type": const_type, "line": node.line}
-        self.declare(name, info, node.line)
-
-    def check_assignment(self, node):
-        name = node.children[0].value
-        value_type = self.get_type(node.children[2])
-        info = self.symbol_table.lookup(name)
-
-        if info is None:
-            self.error(node.line, "Undeclared variable '" + name + "' (not declared or out of scope)")
-            return
-        if info["kind"] == "constant":
-            self.error(node.line, "Cannot assign to constant '" + name + "'")
-            return
-        if info["kind"] == "function":
-            self.error(node.line, "Cannot assign to function '" + name + "'")
-            return
-        self.check_assignment_type(info["type"], value_type, name, node.line)
-
-    def check_if(self, node):
-        condition_type = self.get_type(node.children[2])
-        self.check_condition(condition_type, "if", node.line)
-        self.check_block(node.children[4], "if block (line " + str(node.line) + ")")
-
-        # check the else part if there is one
-        if len(node.children) > 5:
-            else_part = node.children[6]
-            if else_part.name == "IfStmt":
-                self.check_if(else_part)
-            else:
-                self.check_block(else_part, "else block (line " + str(else_part.line) + ")")
-
-    def check_while(self, node):
-        condition_type = self.get_type(node.children[2])
-        self.check_condition(condition_type, "while", node.line)
-        self.check_block(node.children[4], "while block (line " + str(node.line) + ")")
-
-    def check_return(self, node):
-        value_type = self.get_type(node.children[1])
-        if value_type == "error":
-            return
-        expected_type = self.current_function["type"]
-        if not self.is_compatible(expected_type, value_type):
-            self.error(node.line, "Return type mismatch: function '" + self.current_function["name"]
-                       + "' must return " + expected_type + " but returns " + value_type)
-
-    def check_call(self, node):
-        name = node.children[0].value
-        arg_list = node.children[2]
-
-        # find the type of every argument (skip the commas)
-        arg_types = []
-        for child in arg_list.children:
-            if child.name != "DELIMITER":
-                arg_types.append(self.get_type(child))
-
-        info = self.symbol_table.lookup(name)
-        if info is None:
-            self.error(node.line, "Undeclared function '" + name + "'")
-            return "error"
-        if info["kind"] != "function":
-            self.error(node.line, "'" + name + "' is not a function")
-            return "error"
-
-        expected = info["params"]
-        if len(arg_types) != len(expected):
-            self.error(node.line, "Function '" + name + "' expects " + str(len(expected))
-                       + " argument(s) but got " + str(len(arg_types)))
+def analyze(tree):
+    global errors, cur_func
+    errors = []
+    cur_func = None
+    st.reset()
+    st.enter_scope("global")
+    for d in tree["children"]:
+        if d["name"] == "FunctionDecl":
+            check_function(d)
         else:
-            for i in range(len(expected)):
-                if arg_types[i] != "error" and not self.is_compatible(expected[i], arg_types[i]):
-                    self.error(node.line, "Argument " + str(i + 1) + " of '" + name + "' must be "
-                               + expected[i] + " but got " + arg_types[i])
-        return info["type"]
+            check_statement(d)
+    st.exit_scope()
+    return errors
 
-    # expressions
-    # get_type returns "int", "float", "char", "bool" or "error"
 
-    def get_type(self, node):
-        if node.name == "INT_LITERAL":
+def error(line, msg):
+    errors.append("Line " + str(line) + ": " + msg)
+
+
+def compatible(target, val):
+    if target == val:
+        return True
+    if target == "float" and val == "int":
+        return True
+    return False
+
+
+def inside(block):
+    return block["children"][1:-1]
+
+
+def declare(name_node, typ, kind):
+    name = name_node["value"]
+    tac = name
+    # same name is visible from an outer scope, so give this one its own name in the TAC
+    if st.lookup(name) is not None:
+        tac = "_" + name + "_" + str(st.level())
+    name_node["tac"] = tac
+    return st.insert(name, {"kind": kind, "type": typ, "line": name_node["line"], "tac": tac})
+
+
+def check_assign_type(target, val, name, line):
+    if val == "error":
+        return
+    if not compatible(target, val):
+        error(line, "Type mismatch: cannot assign " + val + " to " + target + " '" + name + "'")
+
+
+def check_condition(typ, stmt, line):
+    if typ != "bool" and typ != "error":
+        error(line, "Condition of '" + stmt + "' must be bool but got " + typ)
+
+
+def always_returns(s):
+    if s["name"] == "ReturnStmt":
+        return True
+    if s["name"] == "Block":
+        stmts = inside(s)
+        if len(stmts) == 0:
+            return False
+        return always_returns(stmts[-1])
+    if s["name"] == "IfStmt" and len(s["children"]) > 5:
+        return always_returns(s["children"][4]) and always_returns(s["children"][6])
+    return False
+
+
+def check_function(fn):
+    global cur_func
+    kids = fn["children"]
+    ret = kids[0]["value"]
+    name = kids[1]["value"]
+
+    params = []
+    for c in kids[3]["children"]:
+        if c["name"] == "Param":
+            params.append(c)
+    ptypes = []
+    for p in params:
+        ptypes.append(p["children"][0]["value"])
+
+    info = {"kind": "function", "type": ret, "line": fn["line"], "params": ptypes}
+    if not st.insert(name, info):
+        error(fn["line"], "Function '" + name + "' is already declared")
+
+    st.enter_scope("function " + name)
+    cur_func = {"name": name, "type": ret}
+
+    for p in params:
+        pname = p["children"][1]
+        if not declare(pname, p["children"][0]["value"], "parameter"):
+            error(p["line"], "Parameter '" + pname["value"] + "' is declared more than once")
+
+    stmts = inside(kids[5])
+    for s in stmts:
+        check_statement(s)
+    if len(stmts) == 0 or not always_returns(stmts[-1]):
+        error(kids[5]["children"][-1]["line"], "Function '" + name + "' must end with a return statement")
+
+    cur_func = None
+    st.exit_scope()
+
+
+def check_block(block, scope_name):
+    st.enter_scope(scope_name)
+    for s in inside(block):
+        check_statement(s)
+    st.exit_scope()
+
+
+def check_statement(s):
+    if s["name"] == "VarDecl":
+        check_var_decl(s)
+    elif s["name"] == "ConstDecl":
+        check_const_decl(s)
+    elif s["name"] == "Assignment":
+        check_assignment(s)
+    elif s["name"] == "IfStmt":
+        check_if(s)
+    elif s["name"] == "WhileStmt":
+        check_while(s)
+    elif s["name"] == "ReturnStmt":
+        check_return(s)
+    elif s["name"] == "CallStmt":
+        check_call(s["children"][0])
+    elif s["name"] == "Block":
+        check_block(s, "block (line " + str(s["line"]) + ")")
+
+
+def check_var_decl(n):
+    kids = n["children"]
+    typ = kids[0]["value"]
+    name = kids[1]["value"]
+    if len(kids) == 5:
+        check_assign_type(typ, get_type(kids[3]), name, n["line"])
+    if not declare(kids[1], typ, "variable"):
+        error(n["line"], "'" + name + "' is already declared in this scope")
+
+
+def check_const_decl(n):
+    kids = n["children"]
+    typ = kids[1]["value"]
+    name = kids[2]["value"]
+    check_assign_type(typ, get_type(kids[4]), name, n["line"])
+    if not declare(kids[2], typ, "constant"):
+        error(n["line"], "'" + name + "' is already declared in this scope")
+
+
+def check_assignment(n):
+    target = n["children"][0]
+    name = target["value"]
+    val = get_type(n["children"][2])
+    info = st.lookup(name)
+
+    if info is None:
+        error(n["line"], "Undeclared variable '" + name + "' (not declared or out of scope)")
+    elif info["kind"] == "constant":
+        error(n["line"], "Cannot assign to constant '" + name + "'")
+    elif info["kind"] == "function":
+        error(n["line"], "Cannot assign to function '" + name + "'")
+    else:
+        target["tac"] = info["tac"]
+        check_assign_type(info["type"], val, name, n["line"])
+
+
+def check_if(n):
+    kids = n["children"]
+    check_condition(get_type(kids[2]), "if", n["line"])
+    check_block(kids[4], "if block (line " + str(n["line"]) + ")")
+    if len(kids) > 5:
+        if kids[6]["name"] == "IfStmt":
+            check_if(kids[6])
+        else:
+            check_block(kids[6], "else block (line " + str(kids[6]["line"]) + ")")
+
+
+def check_while(n):
+    check_condition(get_type(n["children"][2]), "while", n["line"])
+    check_block(n["children"][4], "while block (line " + str(n["line"]) + ")")
+
+
+def check_return(n):
+    val = get_type(n["children"][1])
+    if val != "error" and not compatible(cur_func["type"], val):
+        error(n["line"], "Return type mismatch: function '" + cur_func["name"] + "' must return "
+              + cur_func["type"] + " but returns " + val)
+
+
+def check_call(n):
+    name = n["children"][0]["value"]
+    args = []
+    for c in n["children"][2]["children"]:
+        if c["name"] != "DELIMITER":
+            args.append(get_type(c))
+
+    info = st.lookup(name)
+    if info is None:
+        error(n["line"], "Undeclared function '" + name + "'")
+        return "error"
+    if info["kind"] != "function":
+        error(n["line"], "'" + name + "' is not a function")
+        return "error"
+
+    params = info["params"]
+    if len(args) != len(params):
+        error(n["line"], "Function '" + name + "' expects " + str(len(params)) + " argument(s) but got " + str(len(args)))
+    else:
+        for i in range(len(params)):
+            if args[i] != "error" and not compatible(params[i], args[i]):
+                error(n["line"], "Argument " + str(i + 1) + " of '" + name + "' must be " + params[i] + " but got " + args[i])
+    return info["type"]
+
+
+def get_type(n):
+    nm = n["name"]
+    if nm == "INT_LITERAL":
+        return "int"
+    if nm == "FLOAT_LITERAL":
+        return "float"
+    if nm == "CHAR_LITERAL":
+        return "char"
+    if nm == "BOOL_LITERAL":
+        return "bool"
+    if nm == "IDENTIFIER":
+        return get_id_type(n)
+    if nm == "ParenExpr":
+        return get_type(n["children"][1])
+    if nm == "FunctionCall":
+        return check_call(n)
+    if nm == "UnaryExpr":
+        return get_unary_type(n)
+    return get_binary_type(n)
+
+
+def get_id_type(n):
+    info = st.lookup(n["value"])
+    if info is None:
+        error(n["line"], "Undeclared variable '" + n["value"] + "' (not declared or out of scope)")
+        return "error"
+    if info["kind"] == "function":
+        error(n["line"], "'" + n["value"] + "' is a function, it must be called with ()")
+        return "error"
+    n["tac"] = info["tac"]
+    return info["type"]
+
+
+def get_unary_type(n):
+    op = n["children"][0]["value"]
+    val = get_type(n["children"][1])
+    if val == "error":
+        return "error"
+    if op == "-" and val in nums:
+        return val
+    if op == "!" and val == "bool":
+        return "bool"
+    error(n["line"], "Type mismatch: operator '" + op + "' cannot be applied to " + val)
+    return "error"
+
+
+def get_binary_type(n):
+    left = get_type(n["children"][0])
+    op = n["children"][1]["value"]
+    right = get_type(n["children"][2])
+    if left == "error" or right == "error":
+        return "error"
+
+    both_num = left in nums and right in nums
+    if op == "+" or op == "-" or op == "*" or op == "/":
+        if both_num:
+            if left == "float" or right == "float":
+                return "float"
             return "int"
-        if node.name == "FLOAT_LITERAL":
-            return "float"
-        if node.name == "CHAR_LITERAL":
-            return "char"
-        if node.name == "BOOL_LITERAL":
+    elif op == "%":
+        if left == "int" and right == "int":
+            return "int"
+    elif op == "<" or op == ">" or op == "<=" or op == ">=":
+        if both_num:
             return "bool"
-        if node.name == "IDENTIFIER":
-            return self.get_identifier_type(node)
-        if node.name == "ParenExpr":
-            return self.get_type(node.children[1])
-        if node.name == "FunctionCall":
-            return self.check_call(node)
-        if node.name == "UnaryExpr":
-            return self.get_unary_type(node)
-        # otherwise it is a binary expression: left, operator, right
-        return self.get_binary_type(node)
-
-    def get_identifier_type(self, node):
-        info = self.symbol_table.lookup(node.value)
-        if info is None:
-            self.error(node.line, "Undeclared variable '" + node.value + "' (not declared or out of scope)")
-            return "error"
-        if info["kind"] == "function":
-            self.error(node.line, "'" + node.value + "' is a function, it must be called with ()")
-            return "error"
-        return info["type"]
-
-    def get_unary_type(self, node):
-        op = node.children[0].value
-        operand_type = self.get_type(node.children[1])
-        if operand_type == "error":
-            return "error"
-
-        if op == "-" and operand_type in NUMERIC_TYPES:
-            return operand_type
-        if op == "!" and operand_type == "bool":
+    elif op == "==" or op == "!=":
+        if both_num or left == right:
+            return "bool"
+    elif op == "&&" or op == "||":
+        if left == "bool" and right == "bool":
             return "bool"
 
-        self.error(node.line, "Type mismatch: operator '" + op + "' cannot be applied to " + operand_type)
-        return "error"
-
-    def get_binary_type(self, node):
-        left_type = self.get_type(node.children[0])
-        op = node.children[1].value
-        right_type = self.get_type(node.children[2])
-
-        # do not report again if an operand already had an error
-        if left_type == "error" or right_type == "error":
-            return "error"
-
-        both_numeric = left_type in NUMERIC_TYPES and right_type in NUMERIC_TYPES
-
-        if op in ["+", "-", "*", "/"]:
-            if both_numeric:
-                if left_type == "float" or right_type == "float":
-                    return "float"
-                return "int"
-        elif op == "%":
-            if left_type == "int" and right_type == "int":
-                return "int"
-        elif op in ["<", ">", "<=", ">="]:
-            if both_numeric:
-                return "bool"
-        elif op in ["==", "!="]:
-            if both_numeric or left_type == right_type:
-                return "bool"
-        elif op in ["&&", "||"]:
-            if left_type == "bool" and right_type == "bool":
-                return "bool"
-
-        self.error(node.line, "Type mismatch: operator '" + op + "' cannot be applied to "
-                   + left_type + " and " + right_type)
-        return "error"
+    error(n["line"], "Type mismatch: operator '" + op + "' cannot be applied to " + left + " and " + right)
+    return "error"

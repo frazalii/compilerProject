@@ -1,0 +1,537 @@
+
+============================================================
+SOURCE CODE: tests/08_valid_edge_cases.sl
+============================================================
+  1 | // Valid edge cases: returns inside if-else, shadowing, a variable named like a temp
+  2 | int n = 100;
+  3 | 
+  4 | int max(int a, int b) {
+  5 |     if (a > b) {
+  6 |         return a;
+  7 |     } else {
+  8 |         return b;
+  9 |     }
+ 10 | }
+ 11 | 
+ 12 | int sign(int x) {
+ 13 |     if (x > 0) {
+ 14 |         return 1;
+ 15 |     } else if (x < 0) {
+ 16 |         return -1;
+ 17 |     } else {
+ 18 |         return 0;
+ 19 |     }
+ 20 | }
+ 21 | 
+ 22 | int twice(int n) {          // parameter n hides the global n
+ 23 |     return n * 2;
+ 24 | }
+ 25 | 
+ 26 | int main() {
+ 27 |     int t1 = 5;             // looks like a temp name but it is a normal variable
+ 28 |     int x = t1 * 2 + 1;
+ 29 |     int sum = 1;
+ 30 |     {
+ 31 |         int sum = 99;       // a different variable than the outer sum
+ 32 |         x = x + sum;
+ 33 |     }
+ 34 |     sum = sum + max(x, n) + sign(-3) + twice(t1);
+ 35 |     return sum;
+ 36 | }
+ 37 | 
+
+============================================================
+1. TOKENS
+============================================================
+Line  Type            Lexeme
+----------------------------------------
+2     KEYWORD         int
+2     IDENTIFIER      n
+2     OPERATOR        =
+2     INT_LITERAL     100
+2     DELIMITER       ;
+4     KEYWORD         int
+4     IDENTIFIER      max
+4     DELIMITER       (
+4     KEYWORD         int
+4     IDENTIFIER      a
+4     DELIMITER       ,
+4     KEYWORD         int
+4     IDENTIFIER      b
+4     DELIMITER       )
+4     DELIMITER       {
+5     KEYWORD         if
+5     DELIMITER       (
+5     IDENTIFIER      a
+5     OPERATOR        >
+5     IDENTIFIER      b
+5     DELIMITER       )
+5     DELIMITER       {
+6     KEYWORD         return
+6     IDENTIFIER      a
+6     DELIMITER       ;
+7     DELIMITER       }
+7     KEYWORD         else
+7     DELIMITER       {
+8     KEYWORD         return
+8     IDENTIFIER      b
+8     DELIMITER       ;
+9     DELIMITER       }
+10    DELIMITER       }
+12    KEYWORD         int
+12    IDENTIFIER      sign
+12    DELIMITER       (
+12    KEYWORD         int
+12    IDENTIFIER      x
+12    DELIMITER       )
+12    DELIMITER       {
+13    KEYWORD         if
+13    DELIMITER       (
+13    IDENTIFIER      x
+13    OPERATOR        >
+13    INT_LITERAL     0
+13    DELIMITER       )
+13    DELIMITER       {
+14    KEYWORD         return
+14    INT_LITERAL     1
+14    DELIMITER       ;
+15    DELIMITER       }
+15    KEYWORD         else
+15    KEYWORD         if
+15    DELIMITER       (
+15    IDENTIFIER      x
+15    OPERATOR        <
+15    INT_LITERAL     0
+15    DELIMITER       )
+15    DELIMITER       {
+16    KEYWORD         return
+16    OPERATOR        -
+16    INT_LITERAL     1
+16    DELIMITER       ;
+17    DELIMITER       }
+17    KEYWORD         else
+17    DELIMITER       {
+18    KEYWORD         return
+18    INT_LITERAL     0
+18    DELIMITER       ;
+19    DELIMITER       }
+20    DELIMITER       }
+22    KEYWORD         int
+22    IDENTIFIER      twice
+22    DELIMITER       (
+22    KEYWORD         int
+22    IDENTIFIER      n
+22    DELIMITER       )
+22    DELIMITER       {
+23    KEYWORD         return
+23    IDENTIFIER      n
+23    OPERATOR        *
+23    INT_LITERAL     2
+23    DELIMITER       ;
+24    DELIMITER       }
+26    KEYWORD         int
+26    IDENTIFIER      main
+26    DELIMITER       (
+26    DELIMITER       )
+26    DELIMITER       {
+27    KEYWORD         int
+27    IDENTIFIER      t1
+27    OPERATOR        =
+27    INT_LITERAL     5
+27    DELIMITER       ;
+28    KEYWORD         int
+28    IDENTIFIER      x
+28    OPERATOR        =
+28    IDENTIFIER      t1
+28    OPERATOR        *
+28    INT_LITERAL     2
+28    OPERATOR        +
+28    INT_LITERAL     1
+28    DELIMITER       ;
+29    KEYWORD         int
+29    IDENTIFIER      sum
+29    OPERATOR        =
+29    INT_LITERAL     1
+29    DELIMITER       ;
+30    DELIMITER       {
+31    KEYWORD         int
+31    IDENTIFIER      sum
+31    OPERATOR        =
+31    INT_LITERAL     99
+31    DELIMITER       ;
+32    IDENTIFIER      x
+32    OPERATOR        =
+32    IDENTIFIER      x
+32    OPERATOR        +
+32    IDENTIFIER      sum
+32    DELIMITER       ;
+33    DELIMITER       }
+34    IDENTIFIER      sum
+34    OPERATOR        =
+34    IDENTIFIER      sum
+34    OPERATOR        +
+34    IDENTIFIER      max
+34    DELIMITER       (
+34    IDENTIFIER      x
+34    DELIMITER       ,
+34    IDENTIFIER      n
+34    DELIMITER       )
+34    OPERATOR        +
+34    IDENTIFIER      sign
+34    DELIMITER       (
+34    OPERATOR        -
+34    INT_LITERAL     3
+34    DELIMITER       )
+34    OPERATOR        +
+34    IDENTIFIER      twice
+34    DELIMITER       (
+34    IDENTIFIER      t1
+34    DELIMITER       )
+34    DELIMITER       ;
+35    KEYWORD         return
+35    IDENTIFIER      sum
+35    DELIMITER       ;
+36    DELIMITER       }
+----------------------------------------
+Total tokens: 147
+
+============================================================
+2. PARSE TREE
+============================================================
+Program
+|-- VarDecl
+|   |-- Type: int
+|   |-- IDENTIFIER: n
+|   |-- OPERATOR: =
+|   |-- INT_LITERAL: 100
+|   |-- DELIMITER: ;
+|-- FunctionDecl
+|   |-- Type: int
+|   |-- IDENTIFIER: max
+|   |-- DELIMITER: (
+|   |-- ParamList
+|   |   |-- Param
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: a
+|   |   |-- DELIMITER: ,
+|   |   |-- Param
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: b
+|   |-- DELIMITER: )
+|   |-- Block
+|   |   |-- DELIMITER: {
+|   |   |-- IfStmt
+|   |   |   |-- KEYWORD: if
+|   |   |   |-- DELIMITER: (
+|   |   |   |-- RelationalExpr
+|   |   |   |   |-- IDENTIFIER: a
+|   |   |   |   |-- OPERATOR: >
+|   |   |   |   |-- IDENTIFIER: b
+|   |   |   |-- DELIMITER: )
+|   |   |   |-- Block
+|   |   |   |   |-- DELIMITER: {
+|   |   |   |   |-- ReturnStmt
+|   |   |   |   |   |-- KEYWORD: return
+|   |   |   |   |   |-- IDENTIFIER: a
+|   |   |   |   |   |-- DELIMITER: ;
+|   |   |   |   |-- DELIMITER: }
+|   |   |   |-- KEYWORD: else
+|   |   |   |-- Block
+|   |   |   |   |-- DELIMITER: {
+|   |   |   |   |-- ReturnStmt
+|   |   |   |   |   |-- KEYWORD: return
+|   |   |   |   |   |-- IDENTIFIER: b
+|   |   |   |   |   |-- DELIMITER: ;
+|   |   |   |   |-- DELIMITER: }
+|   |   |-- DELIMITER: }
+|-- FunctionDecl
+|   |-- Type: int
+|   |-- IDENTIFIER: sign
+|   |-- DELIMITER: (
+|   |-- ParamList
+|   |   |-- Param
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: x
+|   |-- DELIMITER: )
+|   |-- Block
+|   |   |-- DELIMITER: {
+|   |   |-- IfStmt
+|   |   |   |-- KEYWORD: if
+|   |   |   |-- DELIMITER: (
+|   |   |   |-- RelationalExpr
+|   |   |   |   |-- IDENTIFIER: x
+|   |   |   |   |-- OPERATOR: >
+|   |   |   |   |-- INT_LITERAL: 0
+|   |   |   |-- DELIMITER: )
+|   |   |   |-- Block
+|   |   |   |   |-- DELIMITER: {
+|   |   |   |   |-- ReturnStmt
+|   |   |   |   |   |-- KEYWORD: return
+|   |   |   |   |   |-- INT_LITERAL: 1
+|   |   |   |   |   |-- DELIMITER: ;
+|   |   |   |   |-- DELIMITER: }
+|   |   |   |-- KEYWORD: else
+|   |   |   |-- IfStmt
+|   |   |   |   |-- KEYWORD: if
+|   |   |   |   |-- DELIMITER: (
+|   |   |   |   |-- RelationalExpr
+|   |   |   |   |   |-- IDENTIFIER: x
+|   |   |   |   |   |-- OPERATOR: <
+|   |   |   |   |   |-- INT_LITERAL: 0
+|   |   |   |   |-- DELIMITER: )
+|   |   |   |   |-- Block
+|   |   |   |   |   |-- DELIMITER: {
+|   |   |   |   |   |-- ReturnStmt
+|   |   |   |   |   |   |-- KEYWORD: return
+|   |   |   |   |   |   |-- UnaryExpr
+|   |   |   |   |   |   |   |-- OPERATOR: -
+|   |   |   |   |   |   |   |-- INT_LITERAL: 1
+|   |   |   |   |   |   |-- DELIMITER: ;
+|   |   |   |   |   |-- DELIMITER: }
+|   |   |   |   |-- KEYWORD: else
+|   |   |   |   |-- Block
+|   |   |   |   |   |-- DELIMITER: {
+|   |   |   |   |   |-- ReturnStmt
+|   |   |   |   |   |   |-- KEYWORD: return
+|   |   |   |   |   |   |-- INT_LITERAL: 0
+|   |   |   |   |   |   |-- DELIMITER: ;
+|   |   |   |   |   |-- DELIMITER: }
+|   |   |-- DELIMITER: }
+|-- FunctionDecl
+|   |-- Type: int
+|   |-- IDENTIFIER: twice
+|   |-- DELIMITER: (
+|   |-- ParamList
+|   |   |-- Param
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: n
+|   |-- DELIMITER: )
+|   |-- Block
+|   |   |-- DELIMITER: {
+|   |   |-- ReturnStmt
+|   |   |   |-- KEYWORD: return
+|   |   |   |-- MultiplicativeExpr
+|   |   |   |   |-- IDENTIFIER: n
+|   |   |   |   |-- OPERATOR: *
+|   |   |   |   |-- INT_LITERAL: 2
+|   |   |   |-- DELIMITER: ;
+|   |   |-- DELIMITER: }
+|-- FunctionDecl
+|   |-- Type: int
+|   |-- IDENTIFIER: main
+|   |-- DELIMITER: (
+|   |-- ParamList
+|   |-- DELIMITER: )
+|   |-- Block
+|   |   |-- DELIMITER: {
+|   |   |-- VarDecl
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: t1
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- INT_LITERAL: 5
+|   |   |   |-- DELIMITER: ;
+|   |   |-- VarDecl
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: x
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- AdditiveExpr
+|   |   |   |   |-- MultiplicativeExpr
+|   |   |   |   |   |-- IDENTIFIER: t1
+|   |   |   |   |   |-- OPERATOR: *
+|   |   |   |   |   |-- INT_LITERAL: 2
+|   |   |   |   |-- OPERATOR: +
+|   |   |   |   |-- INT_LITERAL: 1
+|   |   |   |-- DELIMITER: ;
+|   |   |-- VarDecl
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: sum
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- INT_LITERAL: 1
+|   |   |   |-- DELIMITER: ;
+|   |   |-- Block
+|   |   |   |-- DELIMITER: {
+|   |   |   |-- VarDecl
+|   |   |   |   |-- Type: int
+|   |   |   |   |-- IDENTIFIER: sum
+|   |   |   |   |-- OPERATOR: =
+|   |   |   |   |-- INT_LITERAL: 99
+|   |   |   |   |-- DELIMITER: ;
+|   |   |   |-- Assignment
+|   |   |   |   |-- IDENTIFIER: x
+|   |   |   |   |-- OPERATOR: =
+|   |   |   |   |-- AdditiveExpr
+|   |   |   |   |   |-- IDENTIFIER: x
+|   |   |   |   |   |-- OPERATOR: +
+|   |   |   |   |   |-- IDENTIFIER: sum
+|   |   |   |   |-- DELIMITER: ;
+|   |   |   |-- DELIMITER: }
+|   |   |-- Assignment
+|   |   |   |-- IDENTIFIER: sum
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- AdditiveExpr
+|   |   |   |   |-- AdditiveExpr
+|   |   |   |   |   |-- AdditiveExpr
+|   |   |   |   |   |   |-- IDENTIFIER: sum
+|   |   |   |   |   |   |-- OPERATOR: +
+|   |   |   |   |   |   |-- FunctionCall
+|   |   |   |   |   |   |   |-- IDENTIFIER: max
+|   |   |   |   |   |   |   |-- DELIMITER: (
+|   |   |   |   |   |   |   |-- ArgList
+|   |   |   |   |   |   |   |   |-- IDENTIFIER: x
+|   |   |   |   |   |   |   |   |-- DELIMITER: ,
+|   |   |   |   |   |   |   |   |-- IDENTIFIER: n
+|   |   |   |   |   |   |   |-- DELIMITER: )
+|   |   |   |   |   |-- OPERATOR: +
+|   |   |   |   |   |-- FunctionCall
+|   |   |   |   |   |   |-- IDENTIFIER: sign
+|   |   |   |   |   |   |-- DELIMITER: (
+|   |   |   |   |   |   |-- ArgList
+|   |   |   |   |   |   |   |-- UnaryExpr
+|   |   |   |   |   |   |   |   |-- OPERATOR: -
+|   |   |   |   |   |   |   |   |-- INT_LITERAL: 3
+|   |   |   |   |   |   |-- DELIMITER: )
+|   |   |   |   |-- OPERATOR: +
+|   |   |   |   |-- FunctionCall
+|   |   |   |   |   |-- IDENTIFIER: twice
+|   |   |   |   |   |-- DELIMITER: (
+|   |   |   |   |   |-- ArgList
+|   |   |   |   |   |   |-- IDENTIFIER: t1
+|   |   |   |   |   |-- DELIMITER: )
+|   |   |   |-- DELIMITER: ;
+|   |   |-- ReturnStmt
+|   |   |   |-- KEYWORD: return
+|   |   |   |-- IDENTIFIER: sum
+|   |   |   |-- DELIMITER: ;
+|   |   |-- DELIMITER: }
+
+============================================================
+3. SYMBOL TABLES
+============================================================
+
+Scope: global  (level 0, parent: -)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  n             variable   int    2     
+  max           function   int    4     params: (int, int)
+  sign          function   int    12    params: (int)
+  twice         function   int    22    params: (int)
+  main          function   int    26    params: ()
+
+Scope: function max  (level 1, parent: global)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  a             parameter  int    4     
+  b             parameter  int    4     
+
+Scope: if block (line 5)  (level 2, parent: function max)
+  (no symbols)
+
+Scope: else block (line 7)  (level 2, parent: function max)
+  (no symbols)
+
+Scope: function sign  (level 1, parent: global)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  x             parameter  int    12    
+
+Scope: if block (line 13)  (level 2, parent: function sign)
+  (no symbols)
+
+Scope: if block (line 15)  (level 2, parent: function sign)
+  (no symbols)
+
+Scope: else block (line 17)  (level 2, parent: function sign)
+  (no symbols)
+
+Scope: function twice  (level 1, parent: global)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  n             parameter  int    22    TAC name: _n_1
+
+Scope: function main  (level 1, parent: global)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  t1            variable   int    27    
+  x             variable   int    28    
+  sum           variable   int    29    
+
+Scope: block (line 30)  (level 2, parent: function main)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  sum           variable   int    31    TAC name: _sum_2
+
+============================================================
+4. ERROR REPORT
+============================================================
+Lexical Errors (0)
+  None
+Syntax Errors (0)
+  None
+Semantic Errors (0)
+  None
+
+============================================================
+5. THREE ADDRESS CODE
+============================================================
+    n = 100
+
+func max(a, b):
+    _t1 = a > b
+    ifFalse _t1 goto L1
+    return a
+    goto L2
+L1:
+    return b
+L2:
+end func max
+
+func sign(x):
+    _t2 = x > 0
+    ifFalse _t2 goto L3
+    return 1
+    goto L4
+L3:
+    _t3 = x < 0
+    ifFalse _t3 goto L5
+    _t4 = -1
+    return _t4
+    goto L6
+L5:
+    return 0
+L6:
+L4:
+end func sign
+
+func twice(_n_1):
+    _t5 = _n_1 * 2
+    return _t5
+end func twice
+
+func main():
+    t1 = 5
+    _t6 = t1 * 2
+    _t7 = _t6 + 1
+    x = _t7
+    sum = 1
+    _sum_2 = 99
+    _t8 = x + _sum_2
+    x = _t8
+    param x
+    param n
+    _t9 = call max, 2
+    _t10 = sum + _t9
+    _t11 = -3
+    param _t11
+    _t12 = call sign, 1
+    _t13 = _t10 + _t12
+    param t1
+    _t14 = call twice, 1
+    _t15 = _t13 + _t14
+    sum = _t15
+    return sum
+end func main
+
+============================================================
+RESULT
+============================================================
+Compilation successful: no errors found

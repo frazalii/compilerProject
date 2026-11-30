@@ -6,5 +6,6 @@ int main() {
     int 2count = 5;
     char c = 'ab';
     int total$ = 7;
+    int _count = 1;
     return 0;
 }
