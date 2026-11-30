@@ -1,0 +1,487 @@
+
+============================================================
+SOURCE CODE: tests/07_error_semantic_functions.sl
+============================================================
+  1 | // Semantic errors: function declarations, calls and return types
+  2 | int add(int a, int b) {
+  3 |     return a + b;
+  4 | }
+  5 | 
+  6 | float half(float n) {
+  7 |     return n / 2;
+  8 | }
+  9 | 
+ 10 | int square(int n) {
+ 11 |     return n * 1.5;          // returns float, function type is int
+ 12 | }
+ 13 | 
+ 14 | bool check(int a, int a) {   // duplicate parameter
+ 15 |     return true;
+ 16 | }
+ 17 | 
+ 18 | char noReturn(int x) {
+ 19 |     x = x + 1;               // body does not end with return
+ 20 | }
+ 21 | 
+ 22 | int add(int x) {             // function redeclared
+ 23 |     return x;
+ 24 | }
+ 25 | 
+ 26 | int main() {
+ 27 |     int r = add(1);          // too few arguments
+ 28 |     r = add(1, 2, 3);        // too many arguments
+ 29 |     r = add(1.5, 2);         // wrong argument type
+ 30 |     r = half(4);             // int argument is OK, but float result to int is not
+ 31 |     r = multiply(2, 3);      // undeclared function
+ 32 |     r = r(2);                // r is not a function
+ 33 |     r = add + 1;             // function used without ()
+ 34 |     return r;
+ 35 | }
+ 36 | 
+
+============================================================
+1. TOKENS
+============================================================
+Line  Type            Lexeme
+----------------------------------------
+2     KEYWORD         int
+2     IDENTIFIER      add
+2     DELIMITER       (
+2     KEYWORD         int
+2     IDENTIFIER      a
+2     DELIMITER       ,
+2     KEYWORD         int
+2     IDENTIFIER      b
+2     DELIMITER       )
+2     DELIMITER       {
+3     KEYWORD         return
+3     IDENTIFIER      a
+3     OPERATOR        +
+3     IDENTIFIER      b
+3     DELIMITER       ;
+4     DELIMITER       }
+6     KEYWORD         float
+6     IDENTIFIER      half
+6     DELIMITER       (
+6     KEYWORD         float
+6     IDENTIFIER      n
+6     DELIMITER       )
+6     DELIMITER       {
+7     KEYWORD         return
+7     IDENTIFIER      n
+7     OPERATOR        /
+7     INT_LITERAL     2
+7     DELIMITER       ;
+8     DELIMITER       }
+10    KEYWORD         int
+10    IDENTIFIER      square
+10    DELIMITER       (
+10    KEYWORD         int
+10    IDENTIFIER      n
+10    DELIMITER       )
+10    DELIMITER       {
+11    KEYWORD         return
+11    IDENTIFIER      n
+11    OPERATOR        *
+11    FLOAT_LITERAL   1.5
+11    DELIMITER       ;
+12    DELIMITER       }
+14    KEYWORD         bool
+14    IDENTIFIER      check
+14    DELIMITER       (
+14    KEYWORD         int
+14    IDENTIFIER      a
+14    DELIMITER       ,
+14    KEYWORD         int
+14    IDENTIFIER      a
+14    DELIMITER       )
+14    DELIMITER       {
+15    KEYWORD         return
+15    KEYWORD         true
+15    DELIMITER       ;
+16    DELIMITER       }
+18    KEYWORD         char
+18    IDENTIFIER      noReturn
+18    DELIMITER       (
+18    KEYWORD         int
+18    IDENTIFIER      x
+18    DELIMITER       )
+18    DELIMITER       {
+19    IDENTIFIER      x
+19    OPERATOR        =
+19    IDENTIFIER      x
+19    OPERATOR        +
+19    INT_LITERAL     1
+19    DELIMITER       ;
+20    DELIMITER       }
+22    KEYWORD         int
+22    IDENTIFIER      add
+22    DELIMITER       (
+22    KEYWORD         int
+22    IDENTIFIER      x
+22    DELIMITER       )
+22    DELIMITER       {
+23    KEYWORD         return
+23    IDENTIFIER      x
+23    DELIMITER       ;
+24    DELIMITER       }
+26    KEYWORD         int
+26    IDENTIFIER      main
+26    DELIMITER       (
+26    DELIMITER       )
+26    DELIMITER       {
+27    KEYWORD         int
+27    IDENTIFIER      r
+27    OPERATOR        =
+27    IDENTIFIER      add
+27    DELIMITER       (
+27    INT_LITERAL     1
+27    DELIMITER       )
+27    DELIMITER       ;
+28    IDENTIFIER      r
+28    OPERATOR        =
+28    IDENTIFIER      add
+28    DELIMITER       (
+28    INT_LITERAL     1
+28    DELIMITER       ,
+28    INT_LITERAL     2
+28    DELIMITER       ,
+28    INT_LITERAL     3
+28    DELIMITER       )
+28    DELIMITER       ;
+29    IDENTIFIER      r
+29    OPERATOR        =
+29    IDENTIFIER      add
+29    DELIMITER       (
+29    FLOAT_LITERAL   1.5
+29    DELIMITER       ,
+29    INT_LITERAL     2
+29    DELIMITER       )
+29    DELIMITER       ;
+30    IDENTIFIER      r
+30    OPERATOR        =
+30    IDENTIFIER      half
+30    DELIMITER       (
+30    INT_LITERAL     4
+30    DELIMITER       )
+30    DELIMITER       ;
+31    IDENTIFIER      r
+31    OPERATOR        =
+31    IDENTIFIER      multiply
+31    DELIMITER       (
+31    INT_LITERAL     2
+31    DELIMITER       ,
+31    INT_LITERAL     3
+31    DELIMITER       )
+31    DELIMITER       ;
+32    IDENTIFIER      r
+32    OPERATOR        =
+32    IDENTIFIER      r
+32    DELIMITER       (
+32    INT_LITERAL     2
+32    DELIMITER       )
+32    DELIMITER       ;
+33    IDENTIFIER      r
+33    OPERATOR        =
+33    IDENTIFIER      add
+33    OPERATOR        +
+33    INT_LITERAL     1
+33    DELIMITER       ;
+34    KEYWORD         return
+34    IDENTIFIER      r
+34    DELIMITER       ;
+35    DELIMITER       }
+----------------------------------------
+Total tokens: 147
+
+============================================================
+2. PARSE TREE
+============================================================
+Program
+|-- FunctionDecl
+|   |-- Type: int
+|   |-- IDENTIFIER: add
+|   |-- DELIMITER: (
+|   |-- ParamList
+|   |   |-- Param
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: a
+|   |   |-- DELIMITER: ,
+|   |   |-- Param
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: b
+|   |-- DELIMITER: )
+|   |-- Block
+|   |   |-- DELIMITER: {
+|   |   |-- ReturnStmt
+|   |   |   |-- KEYWORD: return
+|   |   |   |-- AdditiveExpr
+|   |   |   |   |-- IDENTIFIER: a
+|   |   |   |   |-- OPERATOR: +
+|   |   |   |   |-- IDENTIFIER: b
+|   |   |   |-- DELIMITER: ;
+|   |   |-- DELIMITER: }
+|-- FunctionDecl
+|   |-- Type: float
+|   |-- IDENTIFIER: half
+|   |-- DELIMITER: (
+|   |-- ParamList
+|   |   |-- Param
+|   |   |   |-- Type: float
+|   |   |   |-- IDENTIFIER: n
+|   |-- DELIMITER: )
+|   |-- Block
+|   |   |-- DELIMITER: {
+|   |   |-- ReturnStmt
+|   |   |   |-- KEYWORD: return
+|   |   |   |-- MultiplicativeExpr
+|   |   |   |   |-- IDENTIFIER: n
+|   |   |   |   |-- OPERATOR: /
+|   |   |   |   |-- INT_LITERAL: 2
+|   |   |   |-- DELIMITER: ;
+|   |   |-- DELIMITER: }
+|-- FunctionDecl
+|   |-- Type: int
+|   |-- IDENTIFIER: square
+|   |-- DELIMITER: (
+|   |-- ParamList
+|   |   |-- Param
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: n
+|   |-- DELIMITER: )
+|   |-- Block
+|   |   |-- DELIMITER: {
+|   |   |-- ReturnStmt
+|   |   |   |-- KEYWORD: return
+|   |   |   |-- MultiplicativeExpr
+|   |   |   |   |-- IDENTIFIER: n
+|   |   |   |   |-- OPERATOR: *
+|   |   |   |   |-- FLOAT_LITERAL: 1.5
+|   |   |   |-- DELIMITER: ;
+|   |   |-- DELIMITER: }
+|-- FunctionDecl
+|   |-- Type: bool
+|   |-- IDENTIFIER: check
+|   |-- DELIMITER: (
+|   |-- ParamList
+|   |   |-- Param
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: a
+|   |   |-- DELIMITER: ,
+|   |   |-- Param
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: a
+|   |-- DELIMITER: )
+|   |-- Block
+|   |   |-- DELIMITER: {
+|   |   |-- ReturnStmt
+|   |   |   |-- KEYWORD: return
+|   |   |   |-- BOOL_LITERAL: true
+|   |   |   |-- DELIMITER: ;
+|   |   |-- DELIMITER: }
+|-- FunctionDecl
+|   |-- Type: char
+|   |-- IDENTIFIER: noReturn
+|   |-- DELIMITER: (
+|   |-- ParamList
+|   |   |-- Param
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: x
+|   |-- DELIMITER: )
+|   |-- Block
+|   |   |-- DELIMITER: {
+|   |   |-- Assignment
+|   |   |   |-- IDENTIFIER: x
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- AdditiveExpr
+|   |   |   |   |-- IDENTIFIER: x
+|   |   |   |   |-- OPERATOR: +
+|   |   |   |   |-- INT_LITERAL: 1
+|   |   |   |-- DELIMITER: ;
+|   |   |-- DELIMITER: }
+|-- FunctionDecl
+|   |-- Type: int
+|   |-- IDENTIFIER: add
+|   |-- DELIMITER: (
+|   |-- ParamList
+|   |   |-- Param
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: x
+|   |-- DELIMITER: )
+|   |-- Block
+|   |   |-- DELIMITER: {
+|   |   |-- ReturnStmt
+|   |   |   |-- KEYWORD: return
+|   |   |   |-- IDENTIFIER: x
+|   |   |   |-- DELIMITER: ;
+|   |   |-- DELIMITER: }
+|-- FunctionDecl
+|   |-- Type: int
+|   |-- IDENTIFIER: main
+|   |-- DELIMITER: (
+|   |-- ParamList
+|   |-- DELIMITER: )
+|   |-- Block
+|   |   |-- DELIMITER: {
+|   |   |-- VarDecl
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: r
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- FunctionCall
+|   |   |   |   |-- IDENTIFIER: add
+|   |   |   |   |-- DELIMITER: (
+|   |   |   |   |-- ArgList
+|   |   |   |   |   |-- INT_LITERAL: 1
+|   |   |   |   |-- DELIMITER: )
+|   |   |   |-- DELIMITER: ;
+|   |   |-- Assignment
+|   |   |   |-- IDENTIFIER: r
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- FunctionCall
+|   |   |   |   |-- IDENTIFIER: add
+|   |   |   |   |-- DELIMITER: (
+|   |   |   |   |-- ArgList
+|   |   |   |   |   |-- INT_LITERAL: 1
+|   |   |   |   |   |-- DELIMITER: ,
+|   |   |   |   |   |-- INT_LITERAL: 2
+|   |   |   |   |   |-- DELIMITER: ,
+|   |   |   |   |   |-- INT_LITERAL: 3
+|   |   |   |   |-- DELIMITER: )
+|   |   |   |-- DELIMITER: ;
+|   |   |-- Assignment
+|   |   |   |-- IDENTIFIER: r
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- FunctionCall
+|   |   |   |   |-- IDENTIFIER: add
+|   |   |   |   |-- DELIMITER: (
+|   |   |   |   |-- ArgList
+|   |   |   |   |   |-- FLOAT_LITERAL: 1.5
+|   |   |   |   |   |-- DELIMITER: ,
+|   |   |   |   |   |-- INT_LITERAL: 2
+|   |   |   |   |-- DELIMITER: )
+|   |   |   |-- DELIMITER: ;
+|   |   |-- Assignment
+|   |   |   |-- IDENTIFIER: r
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- FunctionCall
+|   |   |   |   |-- IDENTIFIER: half
+|   |   |   |   |-- DELIMITER: (
+|   |   |   |   |-- ArgList
+|   |   |   |   |   |-- INT_LITERAL: 4
+|   |   |   |   |-- DELIMITER: )
+|   |   |   |-- DELIMITER: ;
+|   |   |-- Assignment
+|   |   |   |-- IDENTIFIER: r
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- FunctionCall
+|   |   |   |   |-- IDENTIFIER: multiply
+|   |   |   |   |-- DELIMITER: (
+|   |   |   |   |-- ArgList
+|   |   |   |   |   |-- INT_LITERAL: 2
+|   |   |   |   |   |-- DELIMITER: ,
+|   |   |   |   |   |-- INT_LITERAL: 3
+|   |   |   |   |-- DELIMITER: )
+|   |   |   |-- DELIMITER: ;
+|   |   |-- Assignment
+|   |   |   |-- IDENTIFIER: r
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- FunctionCall
+|   |   |   |   |-- IDENTIFIER: r
+|   |   |   |   |-- DELIMITER: (
+|   |   |   |   |-- ArgList
+|   |   |   |   |   |-- INT_LITERAL: 2
+|   |   |   |   |-- DELIMITER: )
+|   |   |   |-- DELIMITER: ;
+|   |   |-- Assignment
+|   |   |   |-- IDENTIFIER: r
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- AdditiveExpr
+|   |   |   |   |-- IDENTIFIER: add
+|   |   |   |   |-- OPERATOR: +
+|   |   |   |   |-- INT_LITERAL: 1
+|   |   |   |-- DELIMITER: ;
+|   |   |-- ReturnStmt
+|   |   |   |-- KEYWORD: return
+|   |   |   |-- IDENTIFIER: r
+|   |   |   |-- DELIMITER: ;
+|   |   |-- DELIMITER: }
+
+============================================================
+3. SYMBOL TABLES
+============================================================
+
+Scope: global  (level 0, parent: -)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  add           function   int    2     params: (int, int)
+  half          function   float  6     params: (float)
+  square        function   int    10    params: (int)
+  check         function   bool   14    params: (int, int)
+  noReturn      function   char   18    params: (int)
+  main          function   int    26    params: ()
+
+Scope: function add  (level 1, parent: global)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  a             parameter  int    2     
+  b             parameter  int    2     
+
+Scope: function half  (level 1, parent: global)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  n             parameter  float  6     
+
+Scope: function square  (level 1, parent: global)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  n             parameter  int    10    
+
+Scope: function check  (level 1, parent: global)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  a             parameter  int    14    
+
+Scope: function noReturn  (level 1, parent: global)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  x             parameter  int    18    
+
+Scope: function add  (level 1, parent: global)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  x             parameter  int    22    
+
+Scope: function main  (level 1, parent: global)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  r             variable   int    27    
+
+============================================================
+4. ERROR REPORT
+============================================================
+Lexical Errors (0)
+  None
+Syntax Errors (0)
+  None
+Semantic Errors (11)
+  Line 11: Return type mismatch: function 'square' must return int but returns float
+  Line 14: Parameter 'a' is declared more than once
+  Line 20: Function 'noReturn' must end with a return statement
+  Line 22: Function 'add' is already declared
+  Line 27: Function 'add' expects 2 argument(s) but got 1
+  Line 28: Function 'add' expects 2 argument(s) but got 3
+  Line 29: Argument 1 of 'add' must be int but got float
+  Line 30: Type mismatch: cannot assign float to int 'r'
+  Line 31: Undeclared function 'multiply'
+  Line 32: 'r' is not a function
+  Line 33: 'add' is a function, it must be called with ()
+
+============================================================
+5. THREE ADDRESS CODE
+============================================================
+Not generated because the program has 11 error(s)
+
+============================================================
+RESULT
+============================================================
+Compilation failed: 11 error(s) found

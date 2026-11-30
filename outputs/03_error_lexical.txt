@@ -1,0 +1,122 @@
+
+============================================================
+SOURCE CODE: tests/03_error_lexical.sl
+============================================================
+  1 | // Lexical errors: invalid symbols, bad numbers and bad char literals
+  2 | int main() {
+  3 |     int x = 10;
+  4 |     int y = x @ 2;
+  5 |     float z = 3.14.5;
+  6 |     int 2count = 5;
+  7 |     char c = 'ab';
+  8 |     int total$ = 7;
+  9 |     return 0;
+ 10 | }
+ 11 | 
+
+============================================================
+1. TOKENS
+============================================================
+Line  Type            Lexeme
+----------------------------------------
+2     KEYWORD         int
+2     IDENTIFIER      main
+2     DELIMITER       (
+2     DELIMITER       )
+2     DELIMITER       {
+3     KEYWORD         int
+3     IDENTIFIER      x
+3     OPERATOR        =
+3     INT_LITERAL     10
+3     DELIMITER       ;
+4     KEYWORD         int
+4     IDENTIFIER      y
+4     OPERATOR        =
+4     IDENTIFIER      x
+4     INT_LITERAL     2
+4     DELIMITER       ;
+5     KEYWORD         float
+5     IDENTIFIER      z
+5     OPERATOR        =
+5     DELIMITER       ;
+6     KEYWORD         int
+6     OPERATOR        =
+6     INT_LITERAL     5
+6     DELIMITER       ;
+7     KEYWORD         char
+7     IDENTIFIER      c
+7     OPERATOR        =
+7     DELIMITER       ;
+8     KEYWORD         int
+8     IDENTIFIER      total
+8     OPERATOR        =
+8     INT_LITERAL     7
+8     DELIMITER       ;
+9     KEYWORD         return
+9     INT_LITERAL     0
+9     DELIMITER       ;
+10    DELIMITER       }
+----------------------------------------
+Total tokens: 37
+
+============================================================
+2. PARSE TREE
+============================================================
+(partial tree, syntax errors were found)
+Program
+|-- FunctionDecl
+|   |-- Type: int
+|   |-- IDENTIFIER: main
+|   |-- DELIMITER: (
+|   |-- ParamList
+|   |-- DELIMITER: )
+|   |-- Block
+|   |   |-- DELIMITER: {
+|   |   |-- VarDecl
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: x
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- INT_LITERAL: 10
+|   |   |   |-- DELIMITER: ;
+|   |   |-- VarDecl
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: total
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- INT_LITERAL: 7
+|   |   |   |-- DELIMITER: ;
+|   |   |-- ReturnStmt
+|   |   |   |-- KEYWORD: return
+|   |   |   |-- INT_LITERAL: 0
+|   |   |   |-- DELIMITER: ;
+|   |   |-- DELIMITER: }
+
+============================================================
+3. SYMBOL TABLES
+============================================================
+Not built because of syntax errors
+
+============================================================
+4. ERROR REPORT
+============================================================
+Lexical Errors (5)
+  Line 4: Invalid token '@'
+  Line 5: Invalid token '3.14.5' (malformed number or identifier)
+  Line 6: Invalid token '2count' (malformed number or identifier)
+  Line 7: Invalid character literal 'ab'
+  Line 8: Invalid token '$'
+Syntax Errors (4)
+  Line 4: Expected ';' but found '2'
+  Line 5: Expected an expression but found ';'
+  Line 6: Expected an identifier but found '='
+  Line 7: Expected an expression but found ';'
+Semantic Errors: not checked (fix syntax errors first)
+
+============================================================
+5. THREE ADDRESS CODE
+============================================================
+Not generated because the program has 9 error(s)
+
+============================================================
+RESULT
+============================================================
+Compilation failed: 9 error(s) found

@@ -1,0 +1,247 @@
+
+============================================================
+SOURCE CODE: tests/06_error_semantic_scope.sl
+============================================================
+  1 | // Semantic errors: undeclared names, redeclarations, constants and scope
+  2 | int count = 5;
+  3 | const int LIMIT = 10;
+  4 | int count = 7;            // redeclared in global scope
+  5 | 
+  6 | int main() {
+  7 |     int x = 1;
+  8 |     int x = 2;            // redeclared in same scope
+  9 |     y = 5;                // undeclared variable
+ 10 |     LIMIT = 20;           // cannot assign to constant
+ 11 |     if (x > 0) {
+ 12 |         int temp = x;
+ 13 |         int x = 9;        // OK: new scope, shadows outer x
+ 14 |     }
+ 15 |     temp = 3;             // temp is out of scope here
+ 16 |     int z = unknown + 1;  // undeclared variable in expression
+ 17 |     return x;
+ 18 | }
+ 19 | 
+
+============================================================
+1. TOKENS
+============================================================
+Line  Type            Lexeme
+----------------------------------------
+2     KEYWORD         int
+2     IDENTIFIER      count
+2     OPERATOR        =
+2     INT_LITERAL     5
+2     DELIMITER       ;
+3     KEYWORD         const
+3     KEYWORD         int
+3     IDENTIFIER      LIMIT
+3     OPERATOR        =
+3     INT_LITERAL     10
+3     DELIMITER       ;
+4     KEYWORD         int
+4     IDENTIFIER      count
+4     OPERATOR        =
+4     INT_LITERAL     7
+4     DELIMITER       ;
+6     KEYWORD         int
+6     IDENTIFIER      main
+6     DELIMITER       (
+6     DELIMITER       )
+6     DELIMITER       {
+7     KEYWORD         int
+7     IDENTIFIER      x
+7     OPERATOR        =
+7     INT_LITERAL     1
+7     DELIMITER       ;
+8     KEYWORD         int
+8     IDENTIFIER      x
+8     OPERATOR        =
+8     INT_LITERAL     2
+8     DELIMITER       ;
+9     IDENTIFIER      y
+9     OPERATOR        =
+9     INT_LITERAL     5
+9     DELIMITER       ;
+10    IDENTIFIER      LIMIT
+10    OPERATOR        =
+10    INT_LITERAL     20
+10    DELIMITER       ;
+11    KEYWORD         if
+11    DELIMITER       (
+11    IDENTIFIER      x
+11    OPERATOR        >
+11    INT_LITERAL     0
+11    DELIMITER       )
+11    DELIMITER       {
+12    KEYWORD         int
+12    IDENTIFIER      temp
+12    OPERATOR        =
+12    IDENTIFIER      x
+12    DELIMITER       ;
+13    KEYWORD         int
+13    IDENTIFIER      x
+13    OPERATOR        =
+13    INT_LITERAL     9
+13    DELIMITER       ;
+14    DELIMITER       }
+15    IDENTIFIER      temp
+15    OPERATOR        =
+15    INT_LITERAL     3
+15    DELIMITER       ;
+16    KEYWORD         int
+16    IDENTIFIER      z
+16    OPERATOR        =
+16    IDENTIFIER      unknown
+16    OPERATOR        +
+16    INT_LITERAL     1
+16    DELIMITER       ;
+17    KEYWORD         return
+17    IDENTIFIER      x
+17    DELIMITER       ;
+18    DELIMITER       }
+----------------------------------------
+Total tokens: 72
+
+============================================================
+2. PARSE TREE
+============================================================
+Program
+|-- VarDecl
+|   |-- Type: int
+|   |-- IDENTIFIER: count
+|   |-- OPERATOR: =
+|   |-- INT_LITERAL: 5
+|   |-- DELIMITER: ;
+|-- ConstDecl
+|   |-- KEYWORD: const
+|   |-- Type: int
+|   |-- IDENTIFIER: LIMIT
+|   |-- OPERATOR: =
+|   |-- INT_LITERAL: 10
+|   |-- DELIMITER: ;
+|-- VarDecl
+|   |-- Type: int
+|   |-- IDENTIFIER: count
+|   |-- OPERATOR: =
+|   |-- INT_LITERAL: 7
+|   |-- DELIMITER: ;
+|-- FunctionDecl
+|   |-- Type: int
+|   |-- IDENTIFIER: main
+|   |-- DELIMITER: (
+|   |-- ParamList
+|   |-- DELIMITER: )
+|   |-- Block
+|   |   |-- DELIMITER: {
+|   |   |-- VarDecl
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: x
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- INT_LITERAL: 1
+|   |   |   |-- DELIMITER: ;
+|   |   |-- VarDecl
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: x
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- INT_LITERAL: 2
+|   |   |   |-- DELIMITER: ;
+|   |   |-- Assignment
+|   |   |   |-- IDENTIFIER: y
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- INT_LITERAL: 5
+|   |   |   |-- DELIMITER: ;
+|   |   |-- Assignment
+|   |   |   |-- IDENTIFIER: LIMIT
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- INT_LITERAL: 20
+|   |   |   |-- DELIMITER: ;
+|   |   |-- IfStmt
+|   |   |   |-- KEYWORD: if
+|   |   |   |-- DELIMITER: (
+|   |   |   |-- RelationalExpr
+|   |   |   |   |-- IDENTIFIER: x
+|   |   |   |   |-- OPERATOR: >
+|   |   |   |   |-- INT_LITERAL: 0
+|   |   |   |-- DELIMITER: )
+|   |   |   |-- Block
+|   |   |   |   |-- DELIMITER: {
+|   |   |   |   |-- VarDecl
+|   |   |   |   |   |-- Type: int
+|   |   |   |   |   |-- IDENTIFIER: temp
+|   |   |   |   |   |-- OPERATOR: =
+|   |   |   |   |   |-- IDENTIFIER: x
+|   |   |   |   |   |-- DELIMITER: ;
+|   |   |   |   |-- VarDecl
+|   |   |   |   |   |-- Type: int
+|   |   |   |   |   |-- IDENTIFIER: x
+|   |   |   |   |   |-- OPERATOR: =
+|   |   |   |   |   |-- INT_LITERAL: 9
+|   |   |   |   |   |-- DELIMITER: ;
+|   |   |   |   |-- DELIMITER: }
+|   |   |-- Assignment
+|   |   |   |-- IDENTIFIER: temp
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- INT_LITERAL: 3
+|   |   |   |-- DELIMITER: ;
+|   |   |-- VarDecl
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: z
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- AdditiveExpr
+|   |   |   |   |-- IDENTIFIER: unknown
+|   |   |   |   |-- OPERATOR: +
+|   |   |   |   |-- INT_LITERAL: 1
+|   |   |   |-- DELIMITER: ;
+|   |   |-- ReturnStmt
+|   |   |   |-- KEYWORD: return
+|   |   |   |-- IDENTIFIER: x
+|   |   |   |-- DELIMITER: ;
+|   |   |-- DELIMITER: }
+
+============================================================
+3. SYMBOL TABLES
+============================================================
+
+Scope: global  (level 0, parent: -)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  count         variable   int    2     
+  LIMIT         constant   int    3     
+  main          function   int    6     params: ()
+
+Scope: function main  (level 1, parent: global)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  x             variable   int    7     
+  z             variable   int    16    
+
+Scope: if block (line 11)  (level 2, parent: function main)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  temp          variable   int    12    
+  x             variable   int    13    
+
+============================================================
+4. ERROR REPORT
+============================================================
+Lexical Errors (0)
+  None
+Syntax Errors (0)
+  None
+Semantic Errors (6)
+  Line 4: 'count' is already declared in this scope
+  Line 8: 'x' is already declared in this scope
+  Line 9: Undeclared variable 'y' (not declared or out of scope)
+  Line 10: Cannot assign to constant 'LIMIT'
+  Line 15: Undeclared variable 'temp' (not declared or out of scope)
+  Line 16: Undeclared variable 'unknown' (not declared or out of scope)
+
+============================================================
+5. THREE ADDRESS CODE
+============================================================
+Not generated because the program has 6 error(s)
+
+============================================================
+RESULT
+============================================================
+Compilation failed: 6 error(s) found

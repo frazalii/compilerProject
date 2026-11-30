@@ -1,0 +1,338 @@
+
+============================================================
+SOURCE CODE: tests/05_error_semantic_types.sl
+============================================================
+  1 | // Semantic errors: type checking of expressions, assignments and conditions
+  2 | int main() {
+  3 |     int a = 10;
+  4 |     float b = 2.5;
+  5 |     char c = 'x';
+  6 |     bool flag = true;
+  7 | 
+  8 |     a = b;               // float to int
+  9 |     int d = 3.7;         // float to int
+ 10 |     float e = a;         // OK: int is widened to float
+ 11 |     c = 65;              // int to char
+ 12 |     flag = a + 1;        // int to bool
+ 13 |     int f = a + c;       // int + char
+ 14 |     float g = b % 2;     // % needs int operands
+ 15 |     bool h = flag + 1;   // bool + int
+ 16 |     if (a) {             // condition must be bool
+ 17 |         a = 1;
+ 18 |     }
+ 19 |     while (flag && a) {  // && needs bool operands
+ 20 |         a = a - 1;
+ 21 |     }
+ 22 |     bool k = !a;         // ! needs bool
+ 23 |     return a;
+ 24 | }
+ 25 | 
+
+============================================================
+1. TOKENS
+============================================================
+Line  Type            Lexeme
+----------------------------------------
+2     KEYWORD         int
+2     IDENTIFIER      main
+2     DELIMITER       (
+2     DELIMITER       )
+2     DELIMITER       {
+3     KEYWORD         int
+3     IDENTIFIER      a
+3     OPERATOR        =
+3     INT_LITERAL     10
+3     DELIMITER       ;
+4     KEYWORD         float
+4     IDENTIFIER      b
+4     OPERATOR        =
+4     FLOAT_LITERAL   2.5
+4     DELIMITER       ;
+5     KEYWORD         char
+5     IDENTIFIER      c
+5     OPERATOR        =
+5     CHAR_LITERAL    'x'
+5     DELIMITER       ;
+6     KEYWORD         bool
+6     IDENTIFIER      flag
+6     OPERATOR        =
+6     KEYWORD         true
+6     DELIMITER       ;
+8     IDENTIFIER      a
+8     OPERATOR        =
+8     IDENTIFIER      b
+8     DELIMITER       ;
+9     KEYWORD         int
+9     IDENTIFIER      d
+9     OPERATOR        =
+9     FLOAT_LITERAL   3.7
+9     DELIMITER       ;
+10    KEYWORD         float
+10    IDENTIFIER      e
+10    OPERATOR        =
+10    IDENTIFIER      a
+10    DELIMITER       ;
+11    IDENTIFIER      c
+11    OPERATOR        =
+11    INT_LITERAL     65
+11    DELIMITER       ;
+12    IDENTIFIER      flag
+12    OPERATOR        =
+12    IDENTIFIER      a
+12    OPERATOR        +
+12    INT_LITERAL     1
+12    DELIMITER       ;
+13    KEYWORD         int
+13    IDENTIFIER      f
+13    OPERATOR        =
+13    IDENTIFIER      a
+13    OPERATOR        +
+13    IDENTIFIER      c
+13    DELIMITER       ;
+14    KEYWORD         float
+14    IDENTIFIER      g
+14    OPERATOR        =
+14    IDENTIFIER      b
+14    OPERATOR        %
+14    INT_LITERAL     2
+14    DELIMITER       ;
+15    KEYWORD         bool
+15    IDENTIFIER      h
+15    OPERATOR        =
+15    IDENTIFIER      flag
+15    OPERATOR        +
+15    INT_LITERAL     1
+15    DELIMITER       ;
+16    KEYWORD         if
+16    DELIMITER       (
+16    IDENTIFIER      a
+16    DELIMITER       )
+16    DELIMITER       {
+17    IDENTIFIER      a
+17    OPERATOR        =
+17    INT_LITERAL     1
+17    DELIMITER       ;
+18    DELIMITER       }
+19    KEYWORD         while
+19    DELIMITER       (
+19    IDENTIFIER      flag
+19    OPERATOR        &&
+19    IDENTIFIER      a
+19    DELIMITER       )
+19    DELIMITER       {
+20    IDENTIFIER      a
+20    OPERATOR        =
+20    IDENTIFIER      a
+20    OPERATOR        -
+20    INT_LITERAL     1
+20    DELIMITER       ;
+21    DELIMITER       }
+22    KEYWORD         bool
+22    IDENTIFIER      k
+22    OPERATOR        =
+22    OPERATOR        !
+22    IDENTIFIER      a
+22    DELIMITER       ;
+23    KEYWORD         return
+23    IDENTIFIER      a
+23    DELIMITER       ;
+24    DELIMITER       }
+----------------------------------------
+Total tokens: 104
+
+============================================================
+2. PARSE TREE
+============================================================
+Program
+|-- FunctionDecl
+|   |-- Type: int
+|   |-- IDENTIFIER: main
+|   |-- DELIMITER: (
+|   |-- ParamList
+|   |-- DELIMITER: )
+|   |-- Block
+|   |   |-- DELIMITER: {
+|   |   |-- VarDecl
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: a
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- INT_LITERAL: 10
+|   |   |   |-- DELIMITER: ;
+|   |   |-- VarDecl
+|   |   |   |-- Type: float
+|   |   |   |-- IDENTIFIER: b
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- FLOAT_LITERAL: 2.5
+|   |   |   |-- DELIMITER: ;
+|   |   |-- VarDecl
+|   |   |   |-- Type: char
+|   |   |   |-- IDENTIFIER: c
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- CHAR_LITERAL: 'x'
+|   |   |   |-- DELIMITER: ;
+|   |   |-- VarDecl
+|   |   |   |-- Type: bool
+|   |   |   |-- IDENTIFIER: flag
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- BOOL_LITERAL: true
+|   |   |   |-- DELIMITER: ;
+|   |   |-- Assignment
+|   |   |   |-- IDENTIFIER: a
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- IDENTIFIER: b
+|   |   |   |-- DELIMITER: ;
+|   |   |-- VarDecl
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: d
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- FLOAT_LITERAL: 3.7
+|   |   |   |-- DELIMITER: ;
+|   |   |-- VarDecl
+|   |   |   |-- Type: float
+|   |   |   |-- IDENTIFIER: e
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- IDENTIFIER: a
+|   |   |   |-- DELIMITER: ;
+|   |   |-- Assignment
+|   |   |   |-- IDENTIFIER: c
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- INT_LITERAL: 65
+|   |   |   |-- DELIMITER: ;
+|   |   |-- Assignment
+|   |   |   |-- IDENTIFIER: flag
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- AdditiveExpr
+|   |   |   |   |-- IDENTIFIER: a
+|   |   |   |   |-- OPERATOR: +
+|   |   |   |   |-- INT_LITERAL: 1
+|   |   |   |-- DELIMITER: ;
+|   |   |-- VarDecl
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: f
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- AdditiveExpr
+|   |   |   |   |-- IDENTIFIER: a
+|   |   |   |   |-- OPERATOR: +
+|   |   |   |   |-- IDENTIFIER: c
+|   |   |   |-- DELIMITER: ;
+|   |   |-- VarDecl
+|   |   |   |-- Type: float
+|   |   |   |-- IDENTIFIER: g
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- MultiplicativeExpr
+|   |   |   |   |-- IDENTIFIER: b
+|   |   |   |   |-- OPERATOR: %
+|   |   |   |   |-- INT_LITERAL: 2
+|   |   |   |-- DELIMITER: ;
+|   |   |-- VarDecl
+|   |   |   |-- Type: bool
+|   |   |   |-- IDENTIFIER: h
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- AdditiveExpr
+|   |   |   |   |-- IDENTIFIER: flag
+|   |   |   |   |-- OPERATOR: +
+|   |   |   |   |-- INT_LITERAL: 1
+|   |   |   |-- DELIMITER: ;
+|   |   |-- IfStmt
+|   |   |   |-- KEYWORD: if
+|   |   |   |-- DELIMITER: (
+|   |   |   |-- IDENTIFIER: a
+|   |   |   |-- DELIMITER: )
+|   |   |   |-- Block
+|   |   |   |   |-- DELIMITER: {
+|   |   |   |   |-- Assignment
+|   |   |   |   |   |-- IDENTIFIER: a
+|   |   |   |   |   |-- OPERATOR: =
+|   |   |   |   |   |-- INT_LITERAL: 1
+|   |   |   |   |   |-- DELIMITER: ;
+|   |   |   |   |-- DELIMITER: }
+|   |   |-- WhileStmt
+|   |   |   |-- KEYWORD: while
+|   |   |   |-- DELIMITER: (
+|   |   |   |-- AndExpr
+|   |   |   |   |-- IDENTIFIER: flag
+|   |   |   |   |-- OPERATOR: &&
+|   |   |   |   |-- IDENTIFIER: a
+|   |   |   |-- DELIMITER: )
+|   |   |   |-- Block
+|   |   |   |   |-- DELIMITER: {
+|   |   |   |   |-- Assignment
+|   |   |   |   |   |-- IDENTIFIER: a
+|   |   |   |   |   |-- OPERATOR: =
+|   |   |   |   |   |-- AdditiveExpr
+|   |   |   |   |   |   |-- IDENTIFIER: a
+|   |   |   |   |   |   |-- OPERATOR: -
+|   |   |   |   |   |   |-- INT_LITERAL: 1
+|   |   |   |   |   |-- DELIMITER: ;
+|   |   |   |   |-- DELIMITER: }
+|   |   |-- VarDecl
+|   |   |   |-- Type: bool
+|   |   |   |-- IDENTIFIER: k
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- UnaryExpr
+|   |   |   |   |-- OPERATOR: !
+|   |   |   |   |-- IDENTIFIER: a
+|   |   |   |-- DELIMITER: ;
+|   |   |-- ReturnStmt
+|   |   |   |-- KEYWORD: return
+|   |   |   |-- IDENTIFIER: a
+|   |   |   |-- DELIMITER: ;
+|   |   |-- DELIMITER: }
+
+============================================================
+3. SYMBOL TABLES
+============================================================
+
+Scope: global  (level 0, parent: -)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  main          function   int    2     params: ()
+
+Scope: function main  (level 1, parent: global)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  a             variable   int    3     
+  b             variable   float  4     
+  c             variable   char   5     
+  flag          variable   bool   6     
+  d             variable   int    9     
+  e             variable   float  10    
+  f             variable   int    13    
+  g             variable   float  14    
+  h             variable   bool   15    
+  k             variable   bool   22    
+
+Scope: if block (line 16)  (level 2, parent: function main)
+  (no symbols)
+
+Scope: while block (line 19)  (level 2, parent: function main)
+  (no symbols)
+
+============================================================
+4. ERROR REPORT
+============================================================
+Lexical Errors (0)
+  None
+Syntax Errors (0)
+  None
+Semantic Errors (10)
+  Line 8: Type mismatch: cannot assign float to int 'a'
+  Line 9: Type mismatch: cannot assign float to int 'd'
+  Line 11: Type mismatch: cannot assign int to char 'c'
+  Line 12: Type mismatch: cannot assign int to bool 'flag'
+  Line 13: Type mismatch: operator '+' cannot be applied to int and char
+  Line 14: Type mismatch: operator '%' cannot be applied to float and int
+  Line 15: Type mismatch: operator '+' cannot be applied to bool and int
+  Line 16: Condition of 'if' must be bool but got int
+  Line 19: Type mismatch: operator '&&' cannot be applied to bool and int
+  Line 22: Type mismatch: operator '!' cannot be applied to int
+
+============================================================
+5. THREE ADDRESS CODE
+============================================================
+Not generated because the program has 10 error(s)
+
+============================================================
+RESULT
+============================================================
+Compilation failed: 10 error(s) found

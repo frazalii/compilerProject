@@ -1,0 +1,329 @@
+
+============================================================
+SOURCE CODE: tests/01_valid_basic.sl
+============================================================
+  1 | // Valid program: declarations, constants and expressions
+  2 | int count = 10;
+  3 | float rate = 2.5;
+  4 | char grade = 'A';
+  5 | bool passed = true;
+  6 | const int MAX = 100;
+  7 | 
+  8 | int compute() {
+  9 |     int a = 5;
+ 10 |     int b = 3;
+ 11 |     int result = a + b * 2 - (a - b) % 2;
+ 12 |     float average = (a + b) / 2.0;
+ 13 |     bool check = a > b && !(b == 0) || false;
+ 14 |     result = -result + MAX;
+ 15 |     return result;
+ 16 | }
+ 17 | 
+
+============================================================
+1. TOKENS
+============================================================
+Line  Type            Lexeme
+----------------------------------------
+2     KEYWORD         int
+2     IDENTIFIER      count
+2     OPERATOR        =
+2     INT_LITERAL     10
+2     DELIMITER       ;
+3     KEYWORD         float
+3     IDENTIFIER      rate
+3     OPERATOR        =
+3     FLOAT_LITERAL   2.5
+3     DELIMITER       ;
+4     KEYWORD         char
+4     IDENTIFIER      grade
+4     OPERATOR        =
+4     CHAR_LITERAL    'A'
+4     DELIMITER       ;
+5     KEYWORD         bool
+5     IDENTIFIER      passed
+5     OPERATOR        =
+5     KEYWORD         true
+5     DELIMITER       ;
+6     KEYWORD         const
+6     KEYWORD         int
+6     IDENTIFIER      MAX
+6     OPERATOR        =
+6     INT_LITERAL     100
+6     DELIMITER       ;
+8     KEYWORD         int
+8     IDENTIFIER      compute
+8     DELIMITER       (
+8     DELIMITER       )
+8     DELIMITER       {
+9     KEYWORD         int
+9     IDENTIFIER      a
+9     OPERATOR        =
+9     INT_LITERAL     5
+9     DELIMITER       ;
+10    KEYWORD         int
+10    IDENTIFIER      b
+10    OPERATOR        =
+10    INT_LITERAL     3
+10    DELIMITER       ;
+11    KEYWORD         int
+11    IDENTIFIER      result
+11    OPERATOR        =
+11    IDENTIFIER      a
+11    OPERATOR        +
+11    IDENTIFIER      b
+11    OPERATOR        *
+11    INT_LITERAL     2
+11    OPERATOR        -
+11    DELIMITER       (
+11    IDENTIFIER      a
+11    OPERATOR        -
+11    IDENTIFIER      b
+11    DELIMITER       )
+11    OPERATOR        %
+11    INT_LITERAL     2
+11    DELIMITER       ;
+12    KEYWORD         float
+12    IDENTIFIER      average
+12    OPERATOR        =
+12    DELIMITER       (
+12    IDENTIFIER      a
+12    OPERATOR        +
+12    IDENTIFIER      b
+12    DELIMITER       )
+12    OPERATOR        /
+12    FLOAT_LITERAL   2.0
+12    DELIMITER       ;
+13    KEYWORD         bool
+13    IDENTIFIER      check
+13    OPERATOR        =
+13    IDENTIFIER      a
+13    OPERATOR        >
+13    IDENTIFIER      b
+13    OPERATOR        &&
+13    OPERATOR        !
+13    DELIMITER       (
+13    IDENTIFIER      b
+13    OPERATOR        ==
+13    INT_LITERAL     0
+13    DELIMITER       )
+13    OPERATOR        ||
+13    KEYWORD         false
+13    DELIMITER       ;
+14    IDENTIFIER      result
+14    OPERATOR        =
+14    OPERATOR        -
+14    IDENTIFIER      result
+14    OPERATOR        +
+14    IDENTIFIER      MAX
+14    DELIMITER       ;
+15    KEYWORD         return
+15    IDENTIFIER      result
+15    DELIMITER       ;
+16    DELIMITER       }
+----------------------------------------
+Total tokens: 96
+
+============================================================
+2. PARSE TREE
+============================================================
+Program
+|-- VarDecl
+|   |-- Type: int
+|   |-- IDENTIFIER: count
+|   |-- OPERATOR: =
+|   |-- INT_LITERAL: 10
+|   |-- DELIMITER: ;
+|-- VarDecl
+|   |-- Type: float
+|   |-- IDENTIFIER: rate
+|   |-- OPERATOR: =
+|   |-- FLOAT_LITERAL: 2.5
+|   |-- DELIMITER: ;
+|-- VarDecl
+|   |-- Type: char
+|   |-- IDENTIFIER: grade
+|   |-- OPERATOR: =
+|   |-- CHAR_LITERAL: 'A'
+|   |-- DELIMITER: ;
+|-- VarDecl
+|   |-- Type: bool
+|   |-- IDENTIFIER: passed
+|   |-- OPERATOR: =
+|   |-- BOOL_LITERAL: true
+|   |-- DELIMITER: ;
+|-- ConstDecl
+|   |-- KEYWORD: const
+|   |-- Type: int
+|   |-- IDENTIFIER: MAX
+|   |-- OPERATOR: =
+|   |-- INT_LITERAL: 100
+|   |-- DELIMITER: ;
+|-- FunctionDecl
+|   |-- Type: int
+|   |-- IDENTIFIER: compute
+|   |-- DELIMITER: (
+|   |-- ParamList
+|   |-- DELIMITER: )
+|   |-- Block
+|   |   |-- DELIMITER: {
+|   |   |-- VarDecl
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: a
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- INT_LITERAL: 5
+|   |   |   |-- DELIMITER: ;
+|   |   |-- VarDecl
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: b
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- INT_LITERAL: 3
+|   |   |   |-- DELIMITER: ;
+|   |   |-- VarDecl
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: result
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- AdditiveExpr
+|   |   |   |   |-- AdditiveExpr
+|   |   |   |   |   |-- IDENTIFIER: a
+|   |   |   |   |   |-- OPERATOR: +
+|   |   |   |   |   |-- MultiplicativeExpr
+|   |   |   |   |   |   |-- IDENTIFIER: b
+|   |   |   |   |   |   |-- OPERATOR: *
+|   |   |   |   |   |   |-- INT_LITERAL: 2
+|   |   |   |   |-- OPERATOR: -
+|   |   |   |   |-- MultiplicativeExpr
+|   |   |   |   |   |-- ParenExpr
+|   |   |   |   |   |   |-- DELIMITER: (
+|   |   |   |   |   |   |-- AdditiveExpr
+|   |   |   |   |   |   |   |-- IDENTIFIER: a
+|   |   |   |   |   |   |   |-- OPERATOR: -
+|   |   |   |   |   |   |   |-- IDENTIFIER: b
+|   |   |   |   |   |   |-- DELIMITER: )
+|   |   |   |   |   |-- OPERATOR: %
+|   |   |   |   |   |-- INT_LITERAL: 2
+|   |   |   |-- DELIMITER: ;
+|   |   |-- VarDecl
+|   |   |   |-- Type: float
+|   |   |   |-- IDENTIFIER: average
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- MultiplicativeExpr
+|   |   |   |   |-- ParenExpr
+|   |   |   |   |   |-- DELIMITER: (
+|   |   |   |   |   |-- AdditiveExpr
+|   |   |   |   |   |   |-- IDENTIFIER: a
+|   |   |   |   |   |   |-- OPERATOR: +
+|   |   |   |   |   |   |-- IDENTIFIER: b
+|   |   |   |   |   |-- DELIMITER: )
+|   |   |   |   |-- OPERATOR: /
+|   |   |   |   |-- FLOAT_LITERAL: 2.0
+|   |   |   |-- DELIMITER: ;
+|   |   |-- VarDecl
+|   |   |   |-- Type: bool
+|   |   |   |-- IDENTIFIER: check
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- OrExpr
+|   |   |   |   |-- AndExpr
+|   |   |   |   |   |-- RelationalExpr
+|   |   |   |   |   |   |-- IDENTIFIER: a
+|   |   |   |   |   |   |-- OPERATOR: >
+|   |   |   |   |   |   |-- IDENTIFIER: b
+|   |   |   |   |   |-- OPERATOR: &&
+|   |   |   |   |   |-- UnaryExpr
+|   |   |   |   |   |   |-- OPERATOR: !
+|   |   |   |   |   |   |-- ParenExpr
+|   |   |   |   |   |   |   |-- DELIMITER: (
+|   |   |   |   |   |   |   |-- EqualityExpr
+|   |   |   |   |   |   |   |   |-- IDENTIFIER: b
+|   |   |   |   |   |   |   |   |-- OPERATOR: ==
+|   |   |   |   |   |   |   |   |-- INT_LITERAL: 0
+|   |   |   |   |   |   |   |-- DELIMITER: )
+|   |   |   |   |-- OPERATOR: ||
+|   |   |   |   |-- BOOL_LITERAL: false
+|   |   |   |-- DELIMITER: ;
+|   |   |-- Assignment
+|   |   |   |-- IDENTIFIER: result
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- AdditiveExpr
+|   |   |   |   |-- UnaryExpr
+|   |   |   |   |   |-- OPERATOR: -
+|   |   |   |   |   |-- IDENTIFIER: result
+|   |   |   |   |-- OPERATOR: +
+|   |   |   |   |-- IDENTIFIER: MAX
+|   |   |   |-- DELIMITER: ;
+|   |   |-- ReturnStmt
+|   |   |   |-- KEYWORD: return
+|   |   |   |-- IDENTIFIER: result
+|   |   |   |-- DELIMITER: ;
+|   |   |-- DELIMITER: }
+
+============================================================
+3. SYMBOL TABLES
+============================================================
+
+Scope: global  (level 0, parent: -)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  count         variable   int    2     
+  rate          variable   float  3     
+  grade         variable   char   4     
+  passed        variable   bool   5     
+  MAX           constant   int    6     
+  compute       function   int    8     params: ()
+
+Scope: function compute  (level 1, parent: global)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  a             variable   int    9     
+  b             variable   int    10    
+  result        variable   int    11    
+  average       variable   float  12    
+  check         variable   bool   13    
+
+============================================================
+4. ERROR REPORT
+============================================================
+Lexical Errors (0)
+  None
+Syntax Errors (0)
+  None
+Semantic Errors (0)
+  None
+
+============================================================
+5. THREE ADDRESS CODE
+============================================================
+    count = 10
+    rate = 2.5
+    grade = 'A'
+    passed = true
+    MAX = 100
+
+func compute():
+    a = 5
+    b = 3
+    t1 = b * 2
+    t2 = a + t1
+    t3 = a - b
+    t4 = t3 % 2
+    t5 = t2 - t4
+    result = t5
+    t6 = a + b
+    t7 = t6 / 2.0
+    average = t7
+    t8 = a > b
+    t9 = b == 0
+    t10 = !t9
+    t11 = t8 && t10
+    t12 = t11 || false
+    check = t12
+    t13 = -result
+    t14 = t13 + MAX
+    result = t14
+    return result
+end func compute
+
+============================================================
+RESULT
+============================================================
+Compilation successful: no errors found

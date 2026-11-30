@@ -1,0 +1,139 @@
+SmartLang Context Free Grammar (CFG)
+====================================
+
+Notation:
+  - Non-terminals are written in lowercase (program, statement, ...)
+  - Terminals (tokens) are written in quotes or CAPITALS ("int", ";", IDENTIFIER)
+  - ε means empty (nothing)
+  - Every rule below is used by one parse_ function in syntax_parser.py
+
+The grammar has NO left recursion and is LEFT FACTORED, so it can be parsed
+top-down by a recursive descent parser using only the current token
+(one token of lookahead, LL(1) style).
+
+
+1. Program and declarations
+---------------------------
+program          -> global_list EOF
+global_list      -> global_decl global_list | ε
+global_decl      -> const_decl
+                  | type IDENTIFIER global_tail
+global_tail      -> "(" param_list ")" block          (function declaration)
+                  | var_tail                           (global variable)
+
+var_decl         -> type IDENTIFIER var_tail
+var_tail         -> "=" expression ";"
+                  | ";"
+const_decl       -> "const" type IDENTIFIER "=" expression ";"
+type             -> "int" | "float" | "char" | "bool"
+
+param_list       -> param param_rest | ε
+param_rest       -> "," param param_rest | ε
+param            -> type IDENTIFIER
+
+
+2. Statements
+-------------
+block            -> "{" statement_list "}"
+statement_list   -> statement statement_list | ε
+
+statement        -> var_decl
+                  | const_decl
+                  | if_stmt
+                  | while_stmt
+                  | return_stmt
+                  | block
+                  | IDENTIFIER id_tail
+
+id_tail          -> "=" expression ";"                 (assignment)
+                  | "(" arg_list ")" ";"               (function call statement)
+
+if_stmt          -> "if" "(" expression ")" block else_part
+else_part        -> "else" else_tail | ε
+else_tail        -> if_stmt                            (else if ...)
+                  | block                              (else ...)
+
+while_stmt       -> "while" "(" expression ")" block
+return_stmt      -> "return" expression ";"
+
+arg_list         -> expression arg_rest | ε
+arg_rest         -> "," expression arg_rest | ε
+
+
+3. Expressions (lowest precedence at the top)
+---------------------------------------------
+expression       -> or_expr
+
+or_expr          -> and_expr or_rest
+or_rest          -> "||" and_expr or_rest | ε
+
+and_expr         -> equality and_rest
+and_rest         -> "&&" equality and_rest | ε
+
+equality         -> relational equality_rest
+equality_rest    -> ("==" | "!=") relational equality_rest | ε
+
+relational       -> additive relational_rest
+relational_rest  -> ("<" | ">" | "<=" | ">=") additive relational_rest | ε
+
+additive         -> term additive_rest
+additive_rest    -> ("+" | "-") term additive_rest | ε
+
+term             -> unary term_rest
+term_rest        -> ("*" | "/" | "%") unary term_rest | ε
+
+unary            -> ("!" | "-") unary
+                  | factor
+
+factor           -> INT_LITERAL | FLOAT_LITERAL | CHAR_LITERAL
+                  | "true" | "false"
+                  | IDENTIFIER
+                  | IDENTIFIER "(" arg_list ")"        (function call)
+                  | "(" expression ")"
+
+Note: in the code each  X -> Y X_rest  pair is written as one function with a
+while loop. Example:  additive -> term { ("+" | "-") term }
+The loop builds the tree from left to right, which gives LEFT associativity.
+
+
+4. Operator precedence and associativity
+----------------------------------------
+Level  Operators            Associativity   Parse function
+1      ! -  (unary)         right           parse_unary      (highest)
+2      * / %                left            parse_term
+3      + -                  left            parse_additive
+4      < > <= >=            left            parse_relational
+5      == !=                left            parse_equality
+6      &&                   left            parse_and
+7      ||                   left            parse_or         (lowest)
+
+Parentheses ( ) override precedence because factor calls expression again.
+
+
+5. How left recursion was removed
+---------------------------------
+A natural (but left recursive) rule would be:
+    additive -> additive "+" term | term
+
+A recursive descent parser would call parse_additive() forever on this rule.
+It is rewritten as:
+    additive      -> term additive_rest
+    additive_rest -> "+" term additive_rest | ε
+This accepts the same strings but always reads a token before recursing.
+
+
+6. Left factoring
+-----------------
+Both a function and a global variable start with:  type IDENTIFIER
+    global_decl -> type IDENTIFIER "(" ...      (function)
+    global_decl -> type IDENTIFIER var_tail      (variable)
+The common part is taken out (global_tail), so after reading the name the
+parser decides using one token: "(" means function, otherwise variable.
+The same is done for statements starting with IDENTIFIER (id_tail).
+
+
+7. Dangling else
+----------------
+SmartLang always needs { } after if / else, so  if (a) if (b) x=1; else x=2;
+cannot be written. Every else clearly belongs to the block before it, so the
+grammar is not ambiguous.

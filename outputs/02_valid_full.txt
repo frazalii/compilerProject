@@ -1,0 +1,860 @@
+
+============================================================
+SOURCE CODE: tests/02_valid_full.sl
+============================================================
+  1 | // Valid program: functions, if-else-if, while, calls, recursion and nested scopes
+  2 | int total = 0;
+  3 | 
+  4 | int add(int a, int b) {
+  5 |     return a + b;
+  6 | }
+  7 | 
+  8 | float average(int sum, int n) {
+  9 |     float avg = sum * 1.0 / n;
+ 10 |     return avg;
+ 11 | }
+ 12 | 
+ 13 | int factorial(int n) {
+ 14 |     int result = 1;
+ 15 |     if (n > 1) {
+ 16 |         result = n * factorial(n - 1);
+ 17 |     }
+ 18 |     return result;
+ 19 | }
+ 20 | 
+ 21 | char getGrade(int marks) {
+ 22 |     char grade = 'F';
+ 23 |     if (marks >= 85) {
+ 24 |         grade = 'A';
+ 25 |     } else if (marks >= 70) {
+ 26 |         grade = 'B';
+ 27 |     } else if (marks >= 50) {
+ 28 |         grade = 'C';
+ 29 |     } else {
+ 30 |         grade = 'F';
+ 31 |     }
+ 32 |     return grade;
+ 33 | }
+ 34 | 
+ 35 | bool isEven(int x) {
+ 36 |     return x % 2 == 0;
+ 37 | }
+ 38 | 
+ 39 | int main() {
+ 40 |     int i = 1;
+ 41 |     int sum = 0;
+ 42 |     while (i <= 10) {
+ 43 |         if (isEven(i)) {
+ 44 |             sum = add(sum, i);
+ 45 |         }
+ 46 |         i = i + 1;
+ 47 |     }
+ 48 |     float avg = average(sum, 5);
+ 49 |     char g = getGrade(sum);
+ 50 |     total = factorial(5);
+ 51 |     {
+ 52 |         int sum = 99;       // allowed: shadows outer sum in a new scope
+ 53 |         total = total + sum;
+ 54 |     }
+ 55 |     add(1, 2);
+ 56 |     return 0;
+ 57 | }
+ 58 | 
+
+============================================================
+1. TOKENS
+============================================================
+Line  Type            Lexeme
+----------------------------------------
+2     KEYWORD         int
+2     IDENTIFIER      total
+2     OPERATOR        =
+2     INT_LITERAL     0
+2     DELIMITER       ;
+4     KEYWORD         int
+4     IDENTIFIER      add
+4     DELIMITER       (
+4     KEYWORD         int
+4     IDENTIFIER      a
+4     DELIMITER       ,
+4     KEYWORD         int
+4     IDENTIFIER      b
+4     DELIMITER       )
+4     DELIMITER       {
+5     KEYWORD         return
+5     IDENTIFIER      a
+5     OPERATOR        +
+5     IDENTIFIER      b
+5     DELIMITER       ;
+6     DELIMITER       }
+8     KEYWORD         float
+8     IDENTIFIER      average
+8     DELIMITER       (
+8     KEYWORD         int
+8     IDENTIFIER      sum
+8     DELIMITER       ,
+8     KEYWORD         int
+8     IDENTIFIER      n
+8     DELIMITER       )
+8     DELIMITER       {
+9     KEYWORD         float
+9     IDENTIFIER      avg
+9     OPERATOR        =
+9     IDENTIFIER      sum
+9     OPERATOR        *
+9     FLOAT_LITERAL   1.0
+9     OPERATOR        /
+9     IDENTIFIER      n
+9     DELIMITER       ;
+10    KEYWORD         return
+10    IDENTIFIER      avg
+10    DELIMITER       ;
+11    DELIMITER       }
+13    KEYWORD         int
+13    IDENTIFIER      factorial
+13    DELIMITER       (
+13    KEYWORD         int
+13    IDENTIFIER      n
+13    DELIMITER       )
+13    DELIMITER       {
+14    KEYWORD         int
+14    IDENTIFIER      result
+14    OPERATOR        =
+14    INT_LITERAL     1
+14    DELIMITER       ;
+15    KEYWORD         if
+15    DELIMITER       (
+15    IDENTIFIER      n
+15    OPERATOR        >
+15    INT_LITERAL     1
+15    DELIMITER       )
+15    DELIMITER       {
+16    IDENTIFIER      result
+16    OPERATOR        =
+16    IDENTIFIER      n
+16    OPERATOR        *
+16    IDENTIFIER      factorial
+16    DELIMITER       (
+16    IDENTIFIER      n
+16    OPERATOR        -
+16    INT_LITERAL     1
+16    DELIMITER       )
+16    DELIMITER       ;
+17    DELIMITER       }
+18    KEYWORD         return
+18    IDENTIFIER      result
+18    DELIMITER       ;
+19    DELIMITER       }
+21    KEYWORD         char
+21    IDENTIFIER      getGrade
+21    DELIMITER       (
+21    KEYWORD         int
+21    IDENTIFIER      marks
+21    DELIMITER       )
+21    DELIMITER       {
+22    KEYWORD         char
+22    IDENTIFIER      grade
+22    OPERATOR        =
+22    CHAR_LITERAL    'F'
+22    DELIMITER       ;
+23    KEYWORD         if
+23    DELIMITER       (
+23    IDENTIFIER      marks
+23    OPERATOR        >=
+23    INT_LITERAL     85
+23    DELIMITER       )
+23    DELIMITER       {
+24    IDENTIFIER      grade
+24    OPERATOR        =
+24    CHAR_LITERAL    'A'
+24    DELIMITER       ;
+25    DELIMITER       }
+25    KEYWORD         else
+25    KEYWORD         if
+25    DELIMITER       (
+25    IDENTIFIER      marks
+25    OPERATOR        >=
+25    INT_LITERAL     70
+25    DELIMITER       )
+25    DELIMITER       {
+26    IDENTIFIER      grade
+26    OPERATOR        =
+26    CHAR_LITERAL    'B'
+26    DELIMITER       ;
+27    DELIMITER       }
+27    KEYWORD         else
+27    KEYWORD         if
+27    DELIMITER       (
+27    IDENTIFIER      marks
+27    OPERATOR        >=
+27    INT_LITERAL     50
+27    DELIMITER       )
+27    DELIMITER       {
+28    IDENTIFIER      grade
+28    OPERATOR        =
+28    CHAR_LITERAL    'C'
+28    DELIMITER       ;
+29    DELIMITER       }
+29    KEYWORD         else
+29    DELIMITER       {
+30    IDENTIFIER      grade
+30    OPERATOR        =
+30    CHAR_LITERAL    'F'
+30    DELIMITER       ;
+31    DELIMITER       }
+32    KEYWORD         return
+32    IDENTIFIER      grade
+32    DELIMITER       ;
+33    DELIMITER       }
+35    KEYWORD         bool
+35    IDENTIFIER      isEven
+35    DELIMITER       (
+35    KEYWORD         int
+35    IDENTIFIER      x
+35    DELIMITER       )
+35    DELIMITER       {
+36    KEYWORD         return
+36    IDENTIFIER      x
+36    OPERATOR        %
+36    INT_LITERAL     2
+36    OPERATOR        ==
+36    INT_LITERAL     0
+36    DELIMITER       ;
+37    DELIMITER       }
+39    KEYWORD         int
+39    IDENTIFIER      main
+39    DELIMITER       (
+39    DELIMITER       )
+39    DELIMITER       {
+40    KEYWORD         int
+40    IDENTIFIER      i
+40    OPERATOR        =
+40    INT_LITERAL     1
+40    DELIMITER       ;
+41    KEYWORD         int
+41    IDENTIFIER      sum
+41    OPERATOR        =
+41    INT_LITERAL     0
+41    DELIMITER       ;
+42    KEYWORD         while
+42    DELIMITER       (
+42    IDENTIFIER      i
+42    OPERATOR        <=
+42    INT_LITERAL     10
+42    DELIMITER       )
+42    DELIMITER       {
+43    KEYWORD         if
+43    DELIMITER       (
+43    IDENTIFIER      isEven
+43    DELIMITER       (
+43    IDENTIFIER      i
+43    DELIMITER       )
+43    DELIMITER       )
+43    DELIMITER       {
+44    IDENTIFIER      sum
+44    OPERATOR        =
+44    IDENTIFIER      add
+44    DELIMITER       (
+44    IDENTIFIER      sum
+44    DELIMITER       ,
+44    IDENTIFIER      i
+44    DELIMITER       )
+44    DELIMITER       ;
+45    DELIMITER       }
+46    IDENTIFIER      i
+46    OPERATOR        =
+46    IDENTIFIER      i
+46    OPERATOR        +
+46    INT_LITERAL     1
+46    DELIMITER       ;
+47    DELIMITER       }
+48    KEYWORD         float
+48    IDENTIFIER      avg
+48    OPERATOR        =
+48    IDENTIFIER      average
+48    DELIMITER       (
+48    IDENTIFIER      sum
+48    DELIMITER       ,
+48    INT_LITERAL     5
+48    DELIMITER       )
+48    DELIMITER       ;
+49    KEYWORD         char
+49    IDENTIFIER      g
+49    OPERATOR        =
+49    IDENTIFIER      getGrade
+49    DELIMITER       (
+49    IDENTIFIER      sum
+49    DELIMITER       )
+49    DELIMITER       ;
+50    IDENTIFIER      total
+50    OPERATOR        =
+50    IDENTIFIER      factorial
+50    DELIMITER       (
+50    INT_LITERAL     5
+50    DELIMITER       )
+50    DELIMITER       ;
+51    DELIMITER       {
+52    KEYWORD         int
+52    IDENTIFIER      sum
+52    OPERATOR        =
+52    INT_LITERAL     99
+52    DELIMITER       ;
+53    IDENTIFIER      total
+53    OPERATOR        =
+53    IDENTIFIER      total
+53    OPERATOR        +
+53    IDENTIFIER      sum
+53    DELIMITER       ;
+54    DELIMITER       }
+55    IDENTIFIER      add
+55    DELIMITER       (
+55    INT_LITERAL     1
+55    DELIMITER       ,
+55    INT_LITERAL     2
+55    DELIMITER       )
+55    DELIMITER       ;
+56    KEYWORD         return
+56    INT_LITERAL     0
+56    DELIMITER       ;
+57    DELIMITER       }
+----------------------------------------
+Total tokens: 251
+
+============================================================
+2. PARSE TREE
+============================================================
+Program
+|-- VarDecl
+|   |-- Type: int
+|   |-- IDENTIFIER: total
+|   |-- OPERATOR: =
+|   |-- INT_LITERAL: 0
+|   |-- DELIMITER: ;
+|-- FunctionDecl
+|   |-- Type: int
+|   |-- IDENTIFIER: add
+|   |-- DELIMITER: (
+|   |-- ParamList
+|   |   |-- Param
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: a
+|   |   |-- DELIMITER: ,
+|   |   |-- Param
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: b
+|   |-- DELIMITER: )
+|   |-- Block
+|   |   |-- DELIMITER: {
+|   |   |-- ReturnStmt
+|   |   |   |-- KEYWORD: return
+|   |   |   |-- AdditiveExpr
+|   |   |   |   |-- IDENTIFIER: a
+|   |   |   |   |-- OPERATOR: +
+|   |   |   |   |-- IDENTIFIER: b
+|   |   |   |-- DELIMITER: ;
+|   |   |-- DELIMITER: }
+|-- FunctionDecl
+|   |-- Type: float
+|   |-- IDENTIFIER: average
+|   |-- DELIMITER: (
+|   |-- ParamList
+|   |   |-- Param
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: sum
+|   |   |-- DELIMITER: ,
+|   |   |-- Param
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: n
+|   |-- DELIMITER: )
+|   |-- Block
+|   |   |-- DELIMITER: {
+|   |   |-- VarDecl
+|   |   |   |-- Type: float
+|   |   |   |-- IDENTIFIER: avg
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- MultiplicativeExpr
+|   |   |   |   |-- MultiplicativeExpr
+|   |   |   |   |   |-- IDENTIFIER: sum
+|   |   |   |   |   |-- OPERATOR: *
+|   |   |   |   |   |-- FLOAT_LITERAL: 1.0
+|   |   |   |   |-- OPERATOR: /
+|   |   |   |   |-- IDENTIFIER: n
+|   |   |   |-- DELIMITER: ;
+|   |   |-- ReturnStmt
+|   |   |   |-- KEYWORD: return
+|   |   |   |-- IDENTIFIER: avg
+|   |   |   |-- DELIMITER: ;
+|   |   |-- DELIMITER: }
+|-- FunctionDecl
+|   |-- Type: int
+|   |-- IDENTIFIER: factorial
+|   |-- DELIMITER: (
+|   |-- ParamList
+|   |   |-- Param
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: n
+|   |-- DELIMITER: )
+|   |-- Block
+|   |   |-- DELIMITER: {
+|   |   |-- VarDecl
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: result
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- INT_LITERAL: 1
+|   |   |   |-- DELIMITER: ;
+|   |   |-- IfStmt
+|   |   |   |-- KEYWORD: if
+|   |   |   |-- DELIMITER: (
+|   |   |   |-- RelationalExpr
+|   |   |   |   |-- IDENTIFIER: n
+|   |   |   |   |-- OPERATOR: >
+|   |   |   |   |-- INT_LITERAL: 1
+|   |   |   |-- DELIMITER: )
+|   |   |   |-- Block
+|   |   |   |   |-- DELIMITER: {
+|   |   |   |   |-- Assignment
+|   |   |   |   |   |-- IDENTIFIER: result
+|   |   |   |   |   |-- OPERATOR: =
+|   |   |   |   |   |-- MultiplicativeExpr
+|   |   |   |   |   |   |-- IDENTIFIER: n
+|   |   |   |   |   |   |-- OPERATOR: *
+|   |   |   |   |   |   |-- FunctionCall
+|   |   |   |   |   |   |   |-- IDENTIFIER: factorial
+|   |   |   |   |   |   |   |-- DELIMITER: (
+|   |   |   |   |   |   |   |-- ArgList
+|   |   |   |   |   |   |   |   |-- AdditiveExpr
+|   |   |   |   |   |   |   |   |   |-- IDENTIFIER: n
+|   |   |   |   |   |   |   |   |   |-- OPERATOR: -
+|   |   |   |   |   |   |   |   |   |-- INT_LITERAL: 1
+|   |   |   |   |   |   |   |-- DELIMITER: )
+|   |   |   |   |   |-- DELIMITER: ;
+|   |   |   |   |-- DELIMITER: }
+|   |   |-- ReturnStmt
+|   |   |   |-- KEYWORD: return
+|   |   |   |-- IDENTIFIER: result
+|   |   |   |-- DELIMITER: ;
+|   |   |-- DELIMITER: }
+|-- FunctionDecl
+|   |-- Type: char
+|   |-- IDENTIFIER: getGrade
+|   |-- DELIMITER: (
+|   |-- ParamList
+|   |   |-- Param
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: marks
+|   |-- DELIMITER: )
+|   |-- Block
+|   |   |-- DELIMITER: {
+|   |   |-- VarDecl
+|   |   |   |-- Type: char
+|   |   |   |-- IDENTIFIER: grade
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- CHAR_LITERAL: 'F'
+|   |   |   |-- DELIMITER: ;
+|   |   |-- IfStmt
+|   |   |   |-- KEYWORD: if
+|   |   |   |-- DELIMITER: (
+|   |   |   |-- RelationalExpr
+|   |   |   |   |-- IDENTIFIER: marks
+|   |   |   |   |-- OPERATOR: >=
+|   |   |   |   |-- INT_LITERAL: 85
+|   |   |   |-- DELIMITER: )
+|   |   |   |-- Block
+|   |   |   |   |-- DELIMITER: {
+|   |   |   |   |-- Assignment
+|   |   |   |   |   |-- IDENTIFIER: grade
+|   |   |   |   |   |-- OPERATOR: =
+|   |   |   |   |   |-- CHAR_LITERAL: 'A'
+|   |   |   |   |   |-- DELIMITER: ;
+|   |   |   |   |-- DELIMITER: }
+|   |   |   |-- KEYWORD: else
+|   |   |   |-- IfStmt
+|   |   |   |   |-- KEYWORD: if
+|   |   |   |   |-- DELIMITER: (
+|   |   |   |   |-- RelationalExpr
+|   |   |   |   |   |-- IDENTIFIER: marks
+|   |   |   |   |   |-- OPERATOR: >=
+|   |   |   |   |   |-- INT_LITERAL: 70
+|   |   |   |   |-- DELIMITER: )
+|   |   |   |   |-- Block
+|   |   |   |   |   |-- DELIMITER: {
+|   |   |   |   |   |-- Assignment
+|   |   |   |   |   |   |-- IDENTIFIER: grade
+|   |   |   |   |   |   |-- OPERATOR: =
+|   |   |   |   |   |   |-- CHAR_LITERAL: 'B'
+|   |   |   |   |   |   |-- DELIMITER: ;
+|   |   |   |   |   |-- DELIMITER: }
+|   |   |   |   |-- KEYWORD: else
+|   |   |   |   |-- IfStmt
+|   |   |   |   |   |-- KEYWORD: if
+|   |   |   |   |   |-- DELIMITER: (
+|   |   |   |   |   |-- RelationalExpr
+|   |   |   |   |   |   |-- IDENTIFIER: marks
+|   |   |   |   |   |   |-- OPERATOR: >=
+|   |   |   |   |   |   |-- INT_LITERAL: 50
+|   |   |   |   |   |-- DELIMITER: )
+|   |   |   |   |   |-- Block
+|   |   |   |   |   |   |-- DELIMITER: {
+|   |   |   |   |   |   |-- Assignment
+|   |   |   |   |   |   |   |-- IDENTIFIER: grade
+|   |   |   |   |   |   |   |-- OPERATOR: =
+|   |   |   |   |   |   |   |-- CHAR_LITERAL: 'C'
+|   |   |   |   |   |   |   |-- DELIMITER: ;
+|   |   |   |   |   |   |-- DELIMITER: }
+|   |   |   |   |   |-- KEYWORD: else
+|   |   |   |   |   |-- Block
+|   |   |   |   |   |   |-- DELIMITER: {
+|   |   |   |   |   |   |-- Assignment
+|   |   |   |   |   |   |   |-- IDENTIFIER: grade
+|   |   |   |   |   |   |   |-- OPERATOR: =
+|   |   |   |   |   |   |   |-- CHAR_LITERAL: 'F'
+|   |   |   |   |   |   |   |-- DELIMITER: ;
+|   |   |   |   |   |   |-- DELIMITER: }
+|   |   |-- ReturnStmt
+|   |   |   |-- KEYWORD: return
+|   |   |   |-- IDENTIFIER: grade
+|   |   |   |-- DELIMITER: ;
+|   |   |-- DELIMITER: }
+|-- FunctionDecl
+|   |-- Type: bool
+|   |-- IDENTIFIER: isEven
+|   |-- DELIMITER: (
+|   |-- ParamList
+|   |   |-- Param
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: x
+|   |-- DELIMITER: )
+|   |-- Block
+|   |   |-- DELIMITER: {
+|   |   |-- ReturnStmt
+|   |   |   |-- KEYWORD: return
+|   |   |   |-- EqualityExpr
+|   |   |   |   |-- MultiplicativeExpr
+|   |   |   |   |   |-- IDENTIFIER: x
+|   |   |   |   |   |-- OPERATOR: %
+|   |   |   |   |   |-- INT_LITERAL: 2
+|   |   |   |   |-- OPERATOR: ==
+|   |   |   |   |-- INT_LITERAL: 0
+|   |   |   |-- DELIMITER: ;
+|   |   |-- DELIMITER: }
+|-- FunctionDecl
+|   |-- Type: int
+|   |-- IDENTIFIER: main
+|   |-- DELIMITER: (
+|   |-- ParamList
+|   |-- DELIMITER: )
+|   |-- Block
+|   |   |-- DELIMITER: {
+|   |   |-- VarDecl
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: i
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- INT_LITERAL: 1
+|   |   |   |-- DELIMITER: ;
+|   |   |-- VarDecl
+|   |   |   |-- Type: int
+|   |   |   |-- IDENTIFIER: sum
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- INT_LITERAL: 0
+|   |   |   |-- DELIMITER: ;
+|   |   |-- WhileStmt
+|   |   |   |-- KEYWORD: while
+|   |   |   |-- DELIMITER: (
+|   |   |   |-- RelationalExpr
+|   |   |   |   |-- IDENTIFIER: i
+|   |   |   |   |-- OPERATOR: <=
+|   |   |   |   |-- INT_LITERAL: 10
+|   |   |   |-- DELIMITER: )
+|   |   |   |-- Block
+|   |   |   |   |-- DELIMITER: {
+|   |   |   |   |-- IfStmt
+|   |   |   |   |   |-- KEYWORD: if
+|   |   |   |   |   |-- DELIMITER: (
+|   |   |   |   |   |-- FunctionCall
+|   |   |   |   |   |   |-- IDENTIFIER: isEven
+|   |   |   |   |   |   |-- DELIMITER: (
+|   |   |   |   |   |   |-- ArgList
+|   |   |   |   |   |   |   |-- IDENTIFIER: i
+|   |   |   |   |   |   |-- DELIMITER: )
+|   |   |   |   |   |-- DELIMITER: )
+|   |   |   |   |   |-- Block
+|   |   |   |   |   |   |-- DELIMITER: {
+|   |   |   |   |   |   |-- Assignment
+|   |   |   |   |   |   |   |-- IDENTIFIER: sum
+|   |   |   |   |   |   |   |-- OPERATOR: =
+|   |   |   |   |   |   |   |-- FunctionCall
+|   |   |   |   |   |   |   |   |-- IDENTIFIER: add
+|   |   |   |   |   |   |   |   |-- DELIMITER: (
+|   |   |   |   |   |   |   |   |-- ArgList
+|   |   |   |   |   |   |   |   |   |-- IDENTIFIER: sum
+|   |   |   |   |   |   |   |   |   |-- DELIMITER: ,
+|   |   |   |   |   |   |   |   |   |-- IDENTIFIER: i
+|   |   |   |   |   |   |   |   |-- DELIMITER: )
+|   |   |   |   |   |   |   |-- DELIMITER: ;
+|   |   |   |   |   |   |-- DELIMITER: }
+|   |   |   |   |-- Assignment
+|   |   |   |   |   |-- IDENTIFIER: i
+|   |   |   |   |   |-- OPERATOR: =
+|   |   |   |   |   |-- AdditiveExpr
+|   |   |   |   |   |   |-- IDENTIFIER: i
+|   |   |   |   |   |   |-- OPERATOR: +
+|   |   |   |   |   |   |-- INT_LITERAL: 1
+|   |   |   |   |   |-- DELIMITER: ;
+|   |   |   |   |-- DELIMITER: }
+|   |   |-- VarDecl
+|   |   |   |-- Type: float
+|   |   |   |-- IDENTIFIER: avg
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- FunctionCall
+|   |   |   |   |-- IDENTIFIER: average
+|   |   |   |   |-- DELIMITER: (
+|   |   |   |   |-- ArgList
+|   |   |   |   |   |-- IDENTIFIER: sum
+|   |   |   |   |   |-- DELIMITER: ,
+|   |   |   |   |   |-- INT_LITERAL: 5
+|   |   |   |   |-- DELIMITER: )
+|   |   |   |-- DELIMITER: ;
+|   |   |-- VarDecl
+|   |   |   |-- Type: char
+|   |   |   |-- IDENTIFIER: g
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- FunctionCall
+|   |   |   |   |-- IDENTIFIER: getGrade
+|   |   |   |   |-- DELIMITER: (
+|   |   |   |   |-- ArgList
+|   |   |   |   |   |-- IDENTIFIER: sum
+|   |   |   |   |-- DELIMITER: )
+|   |   |   |-- DELIMITER: ;
+|   |   |-- Assignment
+|   |   |   |-- IDENTIFIER: total
+|   |   |   |-- OPERATOR: =
+|   |   |   |-- FunctionCall
+|   |   |   |   |-- IDENTIFIER: factorial
+|   |   |   |   |-- DELIMITER: (
+|   |   |   |   |-- ArgList
+|   |   |   |   |   |-- INT_LITERAL: 5
+|   |   |   |   |-- DELIMITER: )
+|   |   |   |-- DELIMITER: ;
+|   |   |-- Block
+|   |   |   |-- DELIMITER: {
+|   |   |   |-- VarDecl
+|   |   |   |   |-- Type: int
+|   |   |   |   |-- IDENTIFIER: sum
+|   |   |   |   |-- OPERATOR: =
+|   |   |   |   |-- INT_LITERAL: 99
+|   |   |   |   |-- DELIMITER: ;
+|   |   |   |-- Assignment
+|   |   |   |   |-- IDENTIFIER: total
+|   |   |   |   |-- OPERATOR: =
+|   |   |   |   |-- AdditiveExpr
+|   |   |   |   |   |-- IDENTIFIER: total
+|   |   |   |   |   |-- OPERATOR: +
+|   |   |   |   |   |-- IDENTIFIER: sum
+|   |   |   |   |-- DELIMITER: ;
+|   |   |   |-- DELIMITER: }
+|   |   |-- CallStmt
+|   |   |   |-- FunctionCall
+|   |   |   |   |-- IDENTIFIER: add
+|   |   |   |   |-- DELIMITER: (
+|   |   |   |   |-- ArgList
+|   |   |   |   |   |-- INT_LITERAL: 1
+|   |   |   |   |   |-- DELIMITER: ,
+|   |   |   |   |   |-- INT_LITERAL: 2
+|   |   |   |   |-- DELIMITER: )
+|   |   |   |-- DELIMITER: ;
+|   |   |-- ReturnStmt
+|   |   |   |-- KEYWORD: return
+|   |   |   |-- INT_LITERAL: 0
+|   |   |   |-- DELIMITER: ;
+|   |   |-- DELIMITER: }
+
+============================================================
+3. SYMBOL TABLES
+============================================================
+
+Scope: global  (level 0, parent: -)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  total         variable   int    2     
+  add           function   int    4     params: (int, int)
+  average       function   float  8     params: (int, int)
+  factorial     function   int    13    params: (int)
+  getGrade      function   char   21    params: (int)
+  isEven        function   bool   35    params: (int)
+  main          function   int    39    params: ()
+
+Scope: function add  (level 1, parent: global)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  a             parameter  int    4     
+  b             parameter  int    4     
+
+Scope: function average  (level 1, parent: global)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  sum           parameter  int    8     
+  n             parameter  int    8     
+  avg           variable   float  9     
+
+Scope: function factorial  (level 1, parent: global)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  n             parameter  int    13    
+  result        variable   int    14    
+
+Scope: if block (line 15)  (level 2, parent: function factorial)
+  (no symbols)
+
+Scope: function getGrade  (level 1, parent: global)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  marks         parameter  int    21    
+  grade         variable   char   22    
+
+Scope: if block (line 23)  (level 2, parent: function getGrade)
+  (no symbols)
+
+Scope: if block (line 25)  (level 2, parent: function getGrade)
+  (no symbols)
+
+Scope: if block (line 27)  (level 2, parent: function getGrade)
+  (no symbols)
+
+Scope: else block (line 29)  (level 2, parent: function getGrade)
+  (no symbols)
+
+Scope: function isEven  (level 1, parent: global)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  x             parameter  int    35    
+
+Scope: function main  (level 1, parent: global)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  i             variable   int    40    
+  sum           variable   int    41    
+  avg           variable   float  48    
+  g             variable   char   49    
+
+Scope: while block (line 42)  (level 2, parent: function main)
+  (no symbols)
+
+Scope: if block (line 43)  (level 3, parent: while block (line 42))
+  (no symbols)
+
+Scope: block (line 51)  (level 2, parent: function main)
+  Name          Kind       Type   Line  Details
+  -------------------------------------------------------
+  sum           variable   int    52    
+
+============================================================
+4. ERROR REPORT
+============================================================
+Lexical Errors (0)
+  None
+Syntax Errors (0)
+  None
+Semantic Errors (0)
+  None
+
+============================================================
+5. THREE ADDRESS CODE
+============================================================
+    total = 0
+
+func add(a, b):
+    t1 = a + b
+    return t1
+end func add
+
+func average(sum, n):
+    t2 = sum * 1.0
+    t3 = t2 / n
+    avg = t3
+    return avg
+end func average
+
+func factorial(n):
+    result = 1
+    t4 = n > 1
+    ifFalse t4 goto L1
+    t5 = n - 1
+    param t5
+    t6 = call factorial, 1
+    t7 = n * t6
+    result = t7
+L1:
+    return result
+end func factorial
+
+func getGrade(marks):
+    grade = 'F'
+    t8 = marks >= 85
+    ifFalse t8 goto L2
+    grade = 'A'
+    goto L3
+L2:
+    t9 = marks >= 70
+    ifFalse t9 goto L4
+    grade = 'B'
+    goto L5
+L4:
+    t10 = marks >= 50
+    ifFalse t10 goto L6
+    grade = 'C'
+    goto L7
+L6:
+    grade = 'F'
+L7:
+L5:
+L3:
+    return grade
+end func getGrade
+
+func isEven(x):
+    t11 = x % 2
+    t12 = t11 == 0
+    return t12
+end func isEven
+
+func main():
+    i = 1
+    sum = 0
+L8:
+    t13 = i <= 10
+    ifFalse t13 goto L9
+    param i
+    t14 = call isEven, 1
+    ifFalse t14 goto L10
+    param sum
+    param i
+    t15 = call add, 2
+    sum = t15
+L10:
+    t16 = i + 1
+    i = t16
+    goto L8
+L9:
+    param sum
+    param 5
+    t17 = call average, 2
+    avg = t17
+    param sum
+    t18 = call getGrade, 1
+    g = t18
+    param 5
+    t19 = call factorial, 1
+    total = t19
+    sum = 99
+    t20 = total + sum
+    total = t20
+    param 1
+    param 2
+    call add, 2
+    return 0
+end func main
+
+============================================================
+RESULT
+============================================================
+Compilation successful: no errors found
