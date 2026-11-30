@@ -27,6 +27,7 @@ Only Python 3 is needed. No external libraries are used.
 | `run_all_tests.py` | Testing | Runs every test file, saves outputs |
 | `tests/*.sl` | Testing | 3 valid + 5 invalid programs |
 | `outputs/*.txt` | Results | Saved output of each test (for the report) |
+| `report/` | Report | Technical report (`.docx` + PDF preview) and its diagrams |
 
 **Code style:** every file uses plain functions, with no classes. Tokens, tree nodes and scopes are dictionaries. Each file keeps its state in a few module-level variables (for example `tokens`, `pos` and `errors` in the parser). The function that starts a phase (`parse()`, `analyze()`, `generate()`) resets them first.
 
