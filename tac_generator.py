@@ -61,17 +61,17 @@ def gen_statement(s):
     kids = s["children"]
     if s["name"] == "VarDecl":
         if len(kids) == 5:
-            emit(name_of(kids[1]) + " = " + gen_expr(kids[3]))
+            emit(name_of(kids[1]) + " = " + gen_value(kids[3]))
     elif s["name"] == "ConstDecl":
-        emit(name_of(kids[2]) + " = " + gen_expr(kids[4]))
+        emit(name_of(kids[2]) + " = " + gen_value(kids[4]))
     elif s["name"] == "Assignment":
-        emit(name_of(kids[0]) + " = " + gen_expr(kids[2]))
+        emit(name_of(kids[0]) + " = " + gen_value(kids[2]))
     elif s["name"] == "IfStmt":
         gen_if(s)
     elif s["name"] == "WhileStmt":
         gen_while(s)
     elif s["name"] == "ReturnStmt":
-        emit("return " + gen_expr(kids[1]))
+        emit("return " + gen_value(kids[1]))
     elif s["name"] == "CallStmt":
         gen_call(kids[0], False)
     elif s["name"] == "Block":
@@ -133,11 +133,20 @@ def gen_expr(n):
     return t
 
 
+def gen_value(n):
+    val = gen_expr(n)
+    if "to_float" in n:
+        t = new_temp()
+        emit(t + " = (float) " + val)
+        return t
+    return val
+
+
 def gen_call(n, need_result):
     vals = []
     for c in n["children"][2]["children"]:
         if c["name"] != "DELIMITER":
-            vals.append(gen_expr(c))
+            vals.append(gen_value(c))
     for v in vals:
         emit("param " + v)
 

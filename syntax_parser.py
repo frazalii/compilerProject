@@ -87,6 +87,9 @@ def expect(val):
 def expect_id():
     if cur()["type"] == "IDENTIFIER":
         return leaf(advance())
+    if cur()["type"] == "KEYWORD":
+        word = advance()
+        error("'" + word["value"] + "' is a keyword and cannot be used as a name", word["line"])
     error("Expected an identifier but found " + found())
 
 

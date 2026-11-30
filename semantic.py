@@ -3,12 +3,20 @@ import symbol_table as st
 nums = ["int", "float"]
 errors = []
 cur_func = None
+global_names = []
 
 
 def analyze(tree):
-    global errors, cur_func
+    global errors, cur_func, global_names
     errors = []
     cur_func = None
+    global_names = []
+    for d in tree["children"]:
+        if d["name"] == "ConstDecl":
+            global_names.append(d["children"][2]["value"])
+        else:
+            global_names.append(d["children"][1]["value"])
+
     st.reset()
     st.enter_scope("global")
     for d in tree["children"]:
@@ -39,8 +47,8 @@ def inside(block):
 def declare(name_node, typ, kind):
     name = name_node["value"]
     tac = name
-    # same name is visible from an outer scope, so give this one its own name in the TAC
-    if st.lookup(name) is not None:
+    # local with the same name as a global or an outer variable gets its own name in the TAC
+    if st.level() > 0 and (name in global_names or st.lookup(name) is not None):
         tac = "_" + name + "_" + str(st.level())
     name_node["tac"] = tac
     return st.insert(name, {"kind": kind, "type": typ, "line": name_node["line"], "tac": tac})
@@ -51,6 +59,11 @@ def check_assign_type(target, val, name, line):
         return
     if not compatible(target, val):
         error(line, "Type mismatch: cannot assign " + val + " to " + target + " '" + name + "'")
+
+
+def widen(expr, target, val):
+    if target == "float" and val == "int":
+        expr["to_float"] = True
 
 
 def check_condition(typ, stmt, line):
@@ -138,7 +151,9 @@ def check_var_decl(n):
     typ = kids[0]["value"]
     name = kids[1]["value"]
     if len(kids) == 5:
-        check_assign_type(typ, get_type(kids[3]), name, n["line"])
+        val = get_type(kids[3])
+        check_assign_type(typ, val, name, n["line"])
+        widen(kids[3], typ, val)
     if not declare(kids[1], typ, "variable"):
         error(n["line"], "'" + name + "' is already declared in this scope")
 
@@ -147,7 +162,9 @@ def check_const_decl(n):
     kids = n["children"]
     typ = kids[1]["value"]
     name = kids[2]["value"]
-    check_assign_type(typ, get_type(kids[4]), name, n["line"])
+    val = get_type(kids[4])
+    check_assign_type(typ, val, name, n["line"])
+    widen(kids[4], typ, val)
     if not declare(kids[2], typ, "constant"):
         error(n["line"], "'" + name + "' is already declared in this scope")
 
@@ -167,6 +184,7 @@ def check_assignment(n):
     else:
         target["tac"] = info["tac"]
         check_assign_type(info["type"], val, name, n["line"])
+        widen(n["children"][2], info["type"], val)
 
 
 def check_if(n):
@@ -190,13 +208,16 @@ def check_return(n):
     if val != "error" and not compatible(cur_func["type"], val):
         error(n["line"], "Return type mismatch: function '" + cur_func["name"] + "' must return "
               + cur_func["type"] + " but returns " + val)
+    widen(n["children"][1], cur_func["type"], val)
 
 
 def check_call(n):
     name = n["children"][0]["value"]
+    arg_nodes = []
     args = []
     for c in n["children"][2]["children"]:
         if c["name"] != "DELIMITER":
+            arg_nodes.append(c)
             args.append(get_type(c))
 
     info = st.lookup(name)
@@ -214,6 +235,8 @@ def check_call(n):
         for i in range(len(params)):
             if args[i] != "error" and not compatible(params[i], args[i]):
                 error(n["line"], "Argument " + str(i + 1) + " of '" + name + "' must be " + params[i] + " but got " + args[i])
+            else:
+                widen(arg_nodes[i], params[i], args[i])
     return info["type"]
 
 

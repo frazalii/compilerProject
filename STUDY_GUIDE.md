@@ -201,7 +201,7 @@ errors = []   # syntax error messages
 | `check(val)` | is the current token this keyword/operator/delimiter? (does not move) |
 | `check_any(vals)` | same, for a list of values |
 | `expect(val)` | if it matches, consume it and return a leaf node. Otherwise **syntax error** |
-| `expect_id()` | same, for an IDENTIFIER |
+| `expect_id()` | same, for an IDENTIFIER. If the token is a keyword (e.g. `int while = 1;`), it skips it and reports "'while' is a keyword and cannot be used as a name" |
 | `error(msg)` | save the message and `raise SyntaxError` |
 | `synchronize(stop)` | **error recovery** (see below) |
 
@@ -389,11 +389,14 @@ If an operand is undeclared, we report it once and return `"error"`. Any express
 
 ### `declare()` and TAC names (shadowing)
 Every variable, constant and parameter is added through `declare(name_node, typ, kind)`:
-1. If `lookup(name)` already finds a visible variable with this name (from an outer scope), this new one gets a **different TAC name**: `"_" + name + "_" + level`. For example, an inner `sum` at level 2 becomes `_sum_2`.
+1. A local (level > 0) gets a **different TAC name** `"_" + name + "_" + level` if its name is already visible from an outer scope (`lookup`), **or** if a global with that name exists anywhere in the file (`global_names`). For example, an inner `sum` at level 2 becomes `_sum_2`. `analyze()` collects `global_names` in a first quick loop over the top-level declarations, because a global can be declared *after* a function that has a local with the same name (test 08: `local_total`).
 2. The TAC name is saved in the symbol table (`info["tac"]`) and on the tree node (`name_node["tac"]`).
 3. Whenever a variable is used (`get_id_type`, `check_assignment`), its TAC name is copied onto that node too.
 
 **Why?** TAC has no scopes. Without this, the inner `sum = 99` would overwrite the outer `sum` in the TAC. Writing extra information into the tree like this is called an **annotated (decorated) parse tree**.
+
+### `widen()`: marking int → float conversions
+When an **int** value goes into a **float** place, `widen(expr, target, val)` sets `expr["to_float"] = True`. This is called in 5 places: variable initializer, constant initializer, assignment, return value and function argument. The TAC generator then writes an explicit conversion (section 8). Without this, `half(3)` would pass the int 3, and `v / 2` would do integer division (1 instead of 1.5).
 
 ### `always_returns(s)`: the "must end with return" rule
 - a `ReturnStmt` → True
@@ -488,6 +491,14 @@ L2:                         # end label
 
 **Function**: `func add(a, b):` ... `return _t1` ... `end func add`
 
+**int → float conversion** (`gen_value`): values going into a variable, constant, return or argument go through `gen_value()`. If the semantic analyzer marked the expression with `to_float`, it adds a conversion instruction:
+```
+    _t17 = (float) 3       # half(3): 3 becomes 3.0 before the call
+    param _t17
+    _t18 = call half, 1
+```
+Mixed expressions like `sum * 1.0` need no extra line, because an operator with a float operand already works in float.
+
 **Shadowing example** (test 08):
 ```
 sum = 1
@@ -534,7 +545,7 @@ _t8 = x + _sum_2
 | `05_error_semantic_types.sl` | assignment and expression type mismatches, bool conditions | 10 semantic errors |
 | `06_error_semantic_scope.sl` | redeclaration (global and local), undeclared, const assignment, out-of-scope use, legal shadowing | 6 semantic errors |
 | `07_error_semantic_functions.sl` | return type, duplicate param, missing return, redeclared function, arg count/type, undeclared function, non-function call | 11 semantic errors |
-| `08_valid_edge_cases.sl` | returns inside if-else and else-if, a parameter shadowing a global, a shadowed local, a variable named `t1` | ✔ 0 errors, TAC uses `_n_1` / `_sum_2` correctly |
+| `08_valid_edge_cases.sl` | returns inside if-else and else-if, a parameter shadowing a global, a shadowed local, a variable named `t1`, int → float argument, a local with the same name as a later global | ✔ 0 errors, TAC uses `_n_1`, `_sum_2`, `_total_1`, `(float) 3`. Executing the TAC gives 126, which is correct |
 
 The full outputs are in `outputs/`. Use them in the report's **Testing** and **Results** sections.
 
@@ -543,6 +554,25 @@ Precedence was also checked separately. `2 - 1 - 1 == 0 && !false || 1 >= 2` gen
 **Why does test 03 also show syntax errors?** The lexer removes bad tokens. For example, `int y = x @ 2;` becomes `int y = x 2;`, which is then a syntax error. This is normal in real compilers too.
 
 **How to be sure results are correct:** for every test, write down the expected errors/TAC first, then run and compare. After any code change, run `python run_all_tests.py` again and check with `git diff outputs/` that only the expected lines changed.
+
+### Deep testing (done on Nov 30, all passed)
+Besides the 8 test files, the compiler was checked with a separate test harness. The harness is not part of the submission.
+
+| Area | What was checked | Checks | Result |
+|---|---|---|---|
+| Lexer | every token type, maximal munch, bad numbers/chars, comments, CRLF, line numbers, unicode | 32 | ✔ |
+| Parser (valid) | every statement and expression form | 15 | ✔ |
+| Parser (errors) | 35 different syntax errors: exact message, exact line, no extra cascade errors | 35 | ✔ |
+| Parse tree | child counts of every node type; the tree leaves read left to right equal the token list exactly | 46 | ✔ |
+| Semantic | 28 valid programs give 0 errors; 69 invalid programs give exactly the expected message and line | 97 | ✔ |
+| TAC execution | 40 programs (factorial, fibonacci, gcd, nested loops, char grades, globals, shadowing, int→float, int division) compiled, and the TAC **executed by a separate TAC interpreter**. Every result matched the correct answer | 40 | ✔ |
+| Random expressions | 2,500 random expressions (with and without extra brackets), evaluated by an independent evaluator and compared with the result of the generated TAC. This proves precedence and associativity | 5,000 | ✔ |
+| Fuzzing | 4,000 randomly broken or random programs through the full compiler: no crash and no hang | 4,000 | ✔ |
+| Consistency | same output when run alone, in a batch or repeated; saved outputs up to date; BOM and CRLF files; missing file message | 27 | ✔ |
+| Compatibility | code is valid Python 3.6+ syntax | 7 | ✔ |
+| **Total** | | **9,299** | **all passed** |
+
+The deep testing found 2 TAC bugs that the normal tests had missed. Both were fixed: a local with the same name as a *later* global, and the missing int → float conversion. It also led to the clearer "is a keyword" message.
 
 ---
 
@@ -576,7 +606,7 @@ Precedence was also checked separately. `2 - 1 - 1 == 0 && !false || 1 >= 2` gen
 - No escape characters in char literals (`'\n'`). Identifiers cannot start with `_`.
 - A function must be declared before use (no forward declarations).
 - `&&`/`||` are not short-circuit in TAC.
-- The implicit int → float widening is not written as a separate conversion step in the TAC (`float e = a` becomes just `e = a`).
+- int → float conversion is written only where a value is stored, returned or passed (`(float) x`), not inside mixed expressions like `a * 1.0`.
 - Semantic analysis is skipped if there are syntax errors.
 - Integer division (`int / int`) gives an int.
 - Extremely deep nesting (about 150 levels of parentheses, or about 500 operators in one expression) goes past Python's recursion limit and crashes. Normal programs are nowhere near this.
@@ -604,6 +634,8 @@ Precedence was also checked separately. `2 - 1 - 1 == 0 && !false || 1 >= 2` gen
 17. **Why module-level variables like `pos` and `errors`?** Every parse function needs them. Keeping them at the top of the file avoids passing them into every function. `parse()` resets them.
 18. **How many temporaries/labels?** Counters `temp_count`/`label_count`. `new_temp()` gives a new unique name each time.
 19. **What if a user names a variable `t1`?** No problem: temporaries are `_t1`, and user names can't start with `_`.
+20. **How does your TAC handle `float f = 5;`?** The semantic analyzer marks the value with `to_float`. The TAC generator then emits `_t1 = (float) 5` and `f = _t1`.
+21. **How did you test that the TAC is correct?** We executed the generated TAC with a small separate interpreter, and compared the result with the correct answer for 40 programs and 2,500 random expressions. All matched.
 
 ---
 
