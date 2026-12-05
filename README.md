@@ -31,7 +31,6 @@ SmartLang_Compiler/
 |-- outputs/              saved output of every test program
 `-- report/
     |-- SmartLang_Technical_Report.docx          technical report (Word)
-    |-- SmartLang_Technical_Report_preview.pdf   PDF preview of the report
     `-- diagrams/                                 figures used in the report
 ```
 
