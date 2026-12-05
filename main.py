@@ -28,8 +28,13 @@ def compile_file(filename):
         return
 
     f = open(filename, "r", encoding="utf-8-sig")  # utf-8-sig removes the BOM that some windows editors add
-    src = f.read()
-    f.close()
+    try:
+        src = f.read()
+    except UnicodeDecodeError:
+        print("Error: '" + filename + "' is not a UTF-8 text file")
+        return
+    finally:
+        f.close()
 
     heading("SOURCE CODE: " + filename)
     lines = src.split("\n")
@@ -46,21 +51,27 @@ def compile_file(filename):
         print("(partial tree, syntax errors were found)")
     print_tree(tree)
 
+    # semantic analysis needs a clean token list and a complete tree:
+    # a dropped invalid token (like the _ in _a) could cause fake semantic errors
     sem_errors = []
     heading("3. SYMBOL TABLES")
-    if len(syn_errors) == 0:
+    if len(syn_errors) > 0:
+        print("Not built because of syntax errors")
+    elif len(lex_errors) > 0:
+        print("Not built because of lexical errors")
+    else:
         sem_errors = analyze(tree)
         print_tables()
-    else:
-        print("Not built because of syntax errors")
 
     heading("4. ERROR REPORT")
     show_errors("Lexical Errors", lex_errors)
     show_errors("Syntax Errors", syn_errors)
-    if len(syn_errors) == 0:
-        show_errors("Semantic Errors", sem_errors)
-    else:
+    if len(syn_errors) > 0:
         print("Semantic Errors: not checked (fix syntax errors first)")
+    elif len(lex_errors) > 0:
+        print("Semantic Errors: not checked (fix lexical errors first)")
+    else:
+        show_errors("Semantic Errors", sem_errors)
 
     total = len(lex_errors) + len(syn_errors) + len(sem_errors)
     heading("5. THREE ADDRESS CODE")

@@ -69,3 +69,10 @@ int main() {
 ```
 
 Supported: `int float char bool const`, `+ - * / %`, `< > <= >= == !=`, `&& || !`, `if / else if / else`, `while`, functions with parameters, calls and recursion, and `//` comments.
+
+## References
+
+The design follows standard textbook techniques:
+
+- A. V. Aho, M. S. Lam, R. Sethi, J. D. Ullman, *Compilers: Principles, Techniques, and Tools*, 2nd ed. (chapter 4: recursive descent parsing and removing left recursion; chapter 6: three address code)
+- R. Nystrom, *Crafting Interpreters* (recursive descent parser and panic-mode error recovery with `synchronize()`)
